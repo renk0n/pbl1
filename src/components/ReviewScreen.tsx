@@ -3,19 +3,21 @@ import { DAILY_ACTIONS } from '../data/actions.ts'
 import { CATEGORY_NOTES, type Category } from '../data/questions.ts'
 import type { RoundItem, Turn } from '../quiz.ts'
 import { categoriesWeakFirst, countCorrect, summarizeByCategory, weakestCategory, type AnswerRecord } from '../review.ts'
-import { Town } from './Town.tsx'
+import type { Season } from '../game.ts'
+import { Forest } from './Forest.tsx'
 
 type Props = {
   items: RoundItem[]
   records: AnswerRecord[]
   points: number
+  season: Season
   onNext: (todayAction: string) => void
 }
 
 const TURNS: Turn[] = ['こども', 'おとな']
 
 // ふり返り：分類ごとの正答数、まちがえた問題の解説、「今日からやること」を1つ決める。
-export function ReviewScreen({ items, records, points, onNext }: Props) {
+export function ReviewScreen({ items, records, points, season, onNext }: Props) {
   const [chosen, setChosen] = useState('')
   const questions = items.map((i) => i.question)
   const summary = summarizeByCategory(records, questions)
@@ -30,7 +32,7 @@ export function ReviewScreen({ items, records, points, onNext }: Props) {
   return (
     <section className="card">
       <p className="eyebrow">ふり返り</p>
-      <Town points={points} />
+      <Forest points={points} season={season} />
       {isFamily && (
         <div className="turn-score">
           {TURNS.map((t) => (
@@ -63,7 +65,7 @@ export function ReviewScreen({ items, records, points, onNext }: Props) {
 
       {wrong.length > 0 && (
         <details className="wrong-list">
-          <summary>まちがえた問題をもう一度読む（{wrong.length}問）</summary>
+          <summary>まちがえた問題をもう一度読む（{wrong.length}問・次に遊ぶときにもう一度出ます）</summary>
           {wrong.map((r) => {
             const q = questions.find((x) => x.id === r.questionId)
             if (!q) return null
@@ -80,7 +82,7 @@ export function ReviewScreen({ items, records, points, onNext }: Props) {
 
       <div className="action">
         <p className="why-label">今日からやることを1つえらぼう</p>
-        <p className="hint">次に遊ぶとき「できた？」と聞きます。できたら街がボーナスで育った状態から始まります。</p>
+        <p className="hint">次に遊ぶとき「できた？」と聞きます。できたら森がボーナスで育った状態から始まります。</p>
         <ActionGroup category={first} recommended={weak !== null} chosen={chosen} onChoose={setChosen} />
         <details className="more-actions">
           <summary>ほかの行動からえらぶ</summary>

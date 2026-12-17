@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import type { Question } from '../data/questions.ts'
-import { isCorrect } from '../quiz.ts'
+import { isCorrect, shuffle } from '../quiz.ts'
 import type { AnswerRecord } from '../review.ts'
 
 type Props = {
@@ -10,11 +10,13 @@ type Props = {
   onFinish: (records: AnswerRecord[]) => void
 }
 
-// 事前テスト・事後テスト。正解は表示せず、順番に答えるだけ。
+// 事前テスト・事後テスト・1週間後テスト。正解は表示せず、順番に答えるだけ。
+// 「Bが正解だった」と場所で覚えてしまわないように、選択肢の並びは毎回シャッフルする。
 export function TestScreen({ title, lead, questions, onFinish }: Props) {
   const [index, setIndex] = useState(0)
   const [records, setRecords] = useState<AnswerRecord[]>([])
   const question = questions[index]
+  const order = useMemo(() => (question ? shuffle(question.choices.map((_, i) => i)) : []), [question])
   if (!question) return null
 
   function answer(choiceIndex: number) {
@@ -37,9 +39,9 @@ export function TestScreen({ title, lead, questions, onFinish }: Props) {
       </p>
       <h2 className="question">{question.text}</h2>
       <div className="choices">
-        {question.choices.map((c, i) => (
-          <button key={c} className="choice" onClick={() => answer(i)}>
-            {String.fromCharCode(65 + i)}. {c}
+        {order.map((i, pos) => (
+          <button key={question.choices[i]} className="choice" onClick={() => answer(i)}>
+            {String.fromCharCode(65 + pos)}. {question.choices[i]}
           </button>
         ))}
       </div>

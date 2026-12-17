@@ -45,6 +45,15 @@ describe('出題と採点', () => {
     }
   })
 
+  it('ひとりモード：前回まちがえた問題を3問まで混ぜる（テストの問題は混ぜない）', () => {
+    const retry = [20, 1, 7, 9, 11]
+    const round = pickSoloQuestions(10, () => 0.5, undefined, retry)
+    expect(round).toHaveLength(10)
+    for (const id of [20, 7, 9]) expect(round.some((q) => q.id === id)).toBe(true)
+    expect(round.some((q) => q.id === 11)).toBe(false)
+    expect(new Set(round.map((q) => q.id)).size).toBe(10)
+  })
+
   it('親子モード：こどもとおとなが交代で6問ずつ。こどもはミニテスト、おとなは★3以上', () => {
     const items = pickFamilyQuestions(() => 0.5)
     expect(items).toHaveLength(12)

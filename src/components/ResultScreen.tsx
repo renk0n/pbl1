@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { Mode } from '../quiz.ts'
+import type { Participant } from '../retry.ts'
 import {
   RESPONDENTS,
   compareTests,
@@ -17,6 +18,10 @@ type Props = {
   points: number
   lastAction: LastAction
   todayAction: string
+  participant: Participant
+  mistakeCount: number // まだ正解していない問題の数
+  delayedDate: string // 1週間後テストの日
+  reviewUrl: string // 家で復習するためのURL（B組用）
   onRestart: () => void
 }
 
@@ -41,7 +46,19 @@ function ScaleQuestion({ label, value, onChange }: ScaleProps) {
 
 // 事前・事後テストの比較と、体験会用のアンケート。
 // 親子で遊んだときは、こどもと保護者が続けて1人ずつ回答できる。
-export function ResultScreen({ mode, before, after, points, lastAction, todayAction, onRestart }: Props) {
+export function ResultScreen({
+  mode,
+  before,
+  after,
+  points,
+  lastAction,
+  todayAction,
+  participant,
+  mistakeCount,
+  delayedDate,
+  reviewUrl,
+  onRestart,
+}: Props) {
   const comparison = compareTests(before, after)
   const [respondent, setRespondent] = useState<Respondent | null>(null)
   const [fun, setFun] = useState(0)
@@ -51,6 +68,16 @@ export function ResultScreen({ mode, before, after, points, lastAction, todayAct
   const [wish, setWish] = useState('')
   const [savedCount, setSavedCount] = useState(0)
   const [editing, setEditing] = useState(true)
+  const [urlCopied, setUrlCopied] = useState(false)
+
+  async function copyUrl() {
+    try {
+      await navigator.clipboard.writeText(reviewUrl)
+      setUrlCopied(true)
+    } catch {
+      setUrlCopied(false)
+    }
+  }
 
   const ready = respondent !== null && fun > 0 && willAct > 0 && talk > 0
 
@@ -66,6 +93,7 @@ export function ResultScreen({ mode, before, after, points, lastAction, todayAct
         lastAction,
         todayAction,
         survey: { respondent, fun, willAct, talk, unclear, wish },
+        participant,
       }),
     )
     setSavedCount(savedCount + 1)
@@ -112,6 +140,26 @@ export function ResultScreen({ mode, before, after, points, lastAction, todayAct
         <p className="why-label">今日からやること</p>
         <p>{todayAction}</p>
       </div>
+
+      {participant.group === 'A' && (
+        <div className="action">
+          <p className="why-label">A組のみなさんへ</p>
+          <p>{delayedDate} ごろに、もう一度同じテストをします。それまでは、このゲームで復習しなくてOKです。</p>
+        </div>
+      )}
+      {participant.group === 'B' && (
+        <div className="action">
+          <p className="why-label">B組のみなさんへ：家で復習しよう</p>
+          <p>
+            {delayedDate} ごろに、もう一度同じテストをします。それまでに、下のURLを家のスマホやパソコンで開いて「復習する」を2回以上やってみてね。
+            {mistakeCount > 0 ? `今日まちがえた${mistakeCount}問が出ます。` : ''}
+          </p>
+          <p className="review-url">{reviewUrl}</p>
+          <button className="secondary" onClick={copyUrl}>
+            {urlCopied ? 'コピーしました' : '復習用のURLをコピー'}
+          </button>
+        </div>
+      )}
 
       {editing ? (
         <div className="survey">

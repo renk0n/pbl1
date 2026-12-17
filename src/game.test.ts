@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { addPoints, getTownStage, pointsToNextStage } from "./game";
+import {
+  MAX_PLANTS,
+  addPoints,
+  forestPlants,
+  getForestStage,
+  plantCount,
+  pointsToNextStage,
+  seasonFor,
+} from "./game";
 
 describe("addPoints", () => {
   it("ポイントを足せる", () => {
@@ -12,31 +20,57 @@ describe("addPoints", () => {
   });
 });
 
-describe("getTownStage", () => {
-  it("0 pt はあれ地", () => {
-    expect(getTownStage(0).name).toBe("あれ地");
+describe("getForestStage", () => {
+  it("0 pt ははだかの土地", () => {
+    expect(getForestStage(0).name).toBe("はだかの土地");
   });
 
   it("ちょうど境目の値で次の段階になる", () => {
-    expect(getTownStage(29).level).toBe(0);
-    expect(getTownStage(30).level).toBe(1);
-    expect(getTownStage(80).level).toBe(2);
-    expect(getTownStage(150).level).toBe(3);
-    expect(getTownStage(250).level).toBe(4);
+    expect(getForestStage(29).level).toBe(0);
+    expect(getForestStage(30).level).toBe(1);
+    expect(getForestStage(70).level).toBe(2);
+    expect(getForestStage(120).level).toBe(3);
+    expect(getForestStage(180).level).toBe(4);
+    expect(getForestStage(250).level).toBe(5);
   });
 
   it("最大より多くても最大段階のまま", () => {
-    expect(getTownStage(9999).level).toBe(4);
+    expect(getForestStage(9999).level).toBe(5);
+  });
+
+  it("育つほど動物が増える", () => {
+    expect(getForestStage(0).animals).toBe("");
+    expect(getForestStage(250).animals.length).toBeGreaterThan(getForestStage(180).animals.length);
   });
 });
 
 describe("pointsToNextStage", () => {
   it("次の段階までの残りを返す", () => {
     expect(pointsToNextStage(0)).toBe(30);
-    expect(pointsToNextStage(45)).toBe(35);
+    expect(pointsToNextStage(45)).toBe(25);
   });
 
   it("最大段階なら null", () => {
     expect(pointsToNextStage(250)).toBeNull();
+  });
+});
+
+describe("季節と植物", () => {
+  it("遊んだ回数で 春→夏→秋→冬→春 と変わる", () => {
+    expect([1, 2, 3, 4, 5].map(seasonFor)).toEqual(["春", "夏", "秋", "冬", "春"]);
+    expect(seasonFor(0)).toBe("春");
+  });
+
+  it("10pt ごとに1本ふえ、最大本数で止まる", () => {
+    expect(plantCount(0)).toBe(0);
+    expect(plantCount(35)).toBe(3);
+    expect(plantCount(9999)).toBe(MAX_PLANTS);
+    expect(forestPlants(35, "春")).toHaveLength(3);
+  });
+
+  it("植えたばかりの2本は芽で、それより前は木や花", () => {
+    const plants = forestPlants(50, "秋");
+    expect(plants.slice(-2)).toEqual(["🌱", "🌱"]);
+    expect(plants[0]).not.toBe("🌱");
   });
 });

@@ -43,10 +43,11 @@ describe('ふり返り', () => {
       lastAction: 'できた',
       todayAction: '部屋を出るときに電気を消す',
       survey: { respondent: '保護者', fun: 4, willAct: 5, talk: 3, unclear: '「緩和」, 「適応」', wish: '"対戦"したい' },
+      participant: { group: 'A', number: '１２' },
     })
     expect(row).toBe(
-      '"2026/12/1 10:00:00",保護者,親子で,2,5,3,120,4,5,3,できた,"部屋を出るときに電気を消す","「緩和」, 「適応」","""対戦""したい"',
+      '"2026/12/1 10:00:00",保護者,親子で,2,5,3,120,4,5,3,できた,"部屋を出るときに電気を消す","「緩和」, 「適応」","""対戦""したい",A組,"12"',
     )
-    expect(CSV_HEADER.split(',')).toHaveLength(14)
+    expect(CSV_HEADER.split(',')).toHaveLength(16)
   })
 })

@@ -39,18 +39,29 @@ export const FAMILY_SIZE_PER_PERSON = 6
 
 const byDifficulty = (a: Question, b: Question) => a.difficulty - b.difficulty
 
-// ひとりモード：ミニテストの6問を必ず含め、残りは★1〜3からランダムに選ぶ。易しい順に出す。
+// 通常のプレイに混ぜる「前回まちがえた問題」の最大数（retry.ts を参照）
+export const RETRY_IN_ROUND = 3
+
+// ひとりモード：ミニテストの6問を必ず含め、前回まちがえた問題（最大3問）を入れ、
+// 残りは★1〜3からランダムに選ぶ。易しい順に出す。
 export function pickSoloQuestions(
   count: number = SOLO_SIZE,
   random: Random = Math.random,
   pool: Question[] = QUESTIONS,
+  retryIds: number[] = [],
 ): Question[] {
   const tests = getTestQuestions(pool)
+  const retry = retryIds
+    .filter((id) => !TEST_QUESTION_IDS.includes(id))
+    .map((id) => pool.find((q) => q.id === id))
+    .filter((q): q is Question => q !== undefined)
+    .slice(0, RETRY_IN_ROUND)
+  const used = [...tests, ...retry].map((q) => q.id)
   const others = shuffle(
-    pool.filter((q) => !TEST_QUESTION_IDS.includes(q.id) && q.difficulty <= 3),
+    pool.filter((q) => !used.includes(q.id) && q.difficulty <= 3),
     random,
   )
-  const picked = [...tests, ...others.slice(0, Math.max(0, count - tests.length))]
+  const picked = [...tests, ...retry, ...others.slice(0, Math.max(0, count - tests.length - retry.length))]
   return picked.sort(byDifficulty)
 }
 
@@ -74,9 +85,15 @@ export function pickFamilyQuestions(random: Random = Math.random, pool: Question
   return items
 }
 
-export function pickRound(mode: Mode, random: Random = Math.random, pool: Question[] = QUESTIONS): RoundItem[] {
+// retryIds：前回まちがえた問題。ひとりモードのときに混ぜる。
+export function pickRound(
+  mode: Mode,
+  random: Random = Math.random,
+  pool: Question[] = QUESTIONS,
+  retryIds: number[] = [],
+): RoundItem[] {
   if (mode === 'family') return pickFamilyQuestions(random, pool)
-  return pickSoloQuestions(SOLO_SIZE, random, pool).map((question) => ({ question, turn: null }))
+  return pickSoloQuestions(SOLO_SIZE, random, pool, retryIds).map((question) => ({ question, turn: null }))
 }
 
 export function isCorrect(question: Question, choiceIndex: number): boolean {

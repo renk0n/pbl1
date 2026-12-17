@@ -1,34 +1,37 @@
 // ゲームのルール（計算・判定）だけを書くファイル。
 // React や画面のことは書かない「純粋関数」にしておく。
+// 中間発表の意見を受けて「街」から「森」に変更した。
 
-/** 街の成長段階の定義（1段階 = 1行） */
-export type TownStage = {
+/** 森の成長段階の定義（1段階 = 1行） */
+export type ForestStage = {
   level: number; // 段階の番号（0から）
   name: string; // 段階の名前
-  emoji: string; // 画面に出す絵文字
   minPoints: number; // この段階になるのに必要なポイント
+  animals: string; // この段階でやってくる動物（絵文字。いなければ空）
   description: string; // 画面に出す説明
 };
 
 /** 最初の段階（0 pt のとき） */
-const FIRST_STAGE: TownStage = {
+const FIRST_STAGE: ForestStage = {
   level: 0,
-  name: "あれ地",
-  emoji: "🏜️",
+  name: "はだかの土地",
   minPoints: 0,
-  description: "まだ何もない土地。",
+  animals: "",
+  description: "これから森が育つ土地。正解すると芽が出るよ。",
 };
 
 /**
  * 成長段階の一覧（minPoints の小さい順に並べること）
- * クイズは正解で「難易度×10pt」入るので、1回のプレイ（10〜12問）で最後まで育つかどうかの境目にしている。
+ * 正解で「難易度×10pt」入る。ひとりで遊ぶと1回で 150pt 前後、親子だと 250pt 前後になる。
+ * 1回で「動物の森」くらいまで、親子や復習をすると「大きな森」まで育つ境目にしている。
  */
-export const TOWN_STAGES: readonly TownStage[] = [
+export const FOREST_STAGES: readonly ForestStage[] = [
   FIRST_STAGE,
-  { level: 1, name: "草が生えた", emoji: "🌱", minPoints: 30, description: "緑が少しずつ戻ってきた。" },
-  { level: 2, name: "木が育った", emoji: "🌳🌳", minPoints: 80, description: "木が育ち、鳥がやってきた。" },
-  { level: 3, name: "小さな村", emoji: "🏡🌳🌻", minPoints: 150, description: "人が住み始め、畑と公園ができた。" },
-  { level: 4, name: "エコな街", emoji: "🏙️🌳🚲☀️", minPoints: 250, description: "再生可能エネルギーで動く街が完成した。" },
+  { level: 1, name: "芽が出た", minPoints: 30, animals: "", description: "小さな芽が顔を出した。" },
+  { level: 2, name: "若い木の林", minPoints: 70, animals: "🐛", description: "若い木が育って、虫がやってきた。" },
+  { level: 3, name: "花がさく林", minPoints: 120, animals: "🐛🦋🐝", description: "花がさいて、チョウやハチが集まってきた。" },
+  { level: 4, name: "動物の森", minPoints: 180, animals: "🐛🦋🐝🐿️🐦", description: "リスや小鳥がすみはじめた。" },
+  { level: 5, name: "大きな森", minPoints: 250, animals: "🐛🦋🐝🐿️🐦🦌🦉", description: "シカやフクロウもくらす、ゆたかな森になった！" },
 ];
 
 /**
@@ -42,10 +45,10 @@ export function addPoints(current: number, amount: number): number {
 }
 
 /** 今のポイントに対応する成長段階を返す */
-export function getTownStage(points: number): TownStage {
-  // 最初の段階（あれ地）からスタートし、条件を満たすたびに上書きしていく
+export function getForestStage(points: number): ForestStage {
+  // 最初の段階からスタートし、条件を満たすたびに上書きしていく
   let result = FIRST_STAGE;
-  for (const stage of TOWN_STAGES) {
+  for (const stage of FOREST_STAGES) {
     if (points >= stage.minPoints) {
       result = stage;
     }
@@ -55,8 +58,57 @@ export function getTownStage(points: number): TownStage {
 
 /** 次の段階まであと何ポイントか。最大段階なら null */
 export function pointsToNextStage(points: number): number | null {
-  const current = getTownStage(points);
-  const next = TOWN_STAGES[current.level + 1];
+  const current = getForestStage(points);
+  const next = FOREST_STAGES[current.level + 1];
   if (next === undefined) return null;
   return next.minPoints - points;
+}
+
+// ---- 季節 ----
+// この端末で遊んだ回数で季節が変わる（1回目は春、2回目は夏…4回ごとに1年）。
+
+export type Season = "春" | "夏" | "秋" | "冬";
+export const SEASONS: readonly Season[] = ["春", "夏", "秋", "冬"];
+
+/** 遊んだ回数（1回目なら 1）から季節を決める */
+export function seasonFor(playCount: number): Season {
+  const index = Math.max(0, playCount - 1) % SEASONS.length;
+  return SEASONS[index] ?? "春";
+}
+
+/** 季節ごとに森に生える植物（木と花を交互に並べる） */
+export const SEASON_PLANTS: Record<Season, { trees: string[]; flowers: string[] }> = {
+  春: { trees: ["🌳", "🌸"], flowers: ["🌷", "🌼"] },
+  夏: { trees: ["🌳", "🌴"], flowers: ["🌻", "🌿"] },
+  秋: { trees: ["🍁", "🌳"], flowers: ["🍄", "🌾"] },
+  冬: { trees: ["🌲", "🎄"], flowers: ["⛄", "❄️"] },
+};
+
+/** 森に植物が何本あるか（10pt で1本。多すぎると画面に入らないので最大 30 本） */
+export const POINTS_PER_PLANT = 10;
+export const MAX_PLANTS = 30;
+
+export function plantCount(points: number): number {
+  return Math.min(MAX_PLANTS, Math.floor(points / POINTS_PER_PLANT));
+}
+
+/**
+ * 森に並べる植物の絵文字の一覧。
+ * 植えたばかりの植物（後ろの方）は芽 🌱 で、あとから植えたものが育つと木や花になる。
+ * 同じポイントなら毎回同じ並びになる（ランダムを使わない）。
+ */
+export function forestPlants(points: number, season: Season): string[] {
+  const count = plantCount(points);
+  const { trees, flowers } = SEASON_PLANTS[season];
+  const plants: string[] = [];
+  for (let i = 0; i < count; i++) {
+    // 最後の2本はまだ芽
+    if (i >= count - 2) {
+      plants.push("🌱");
+      continue;
+    }
+    const list = i % 3 === 2 ? flowers : trees;
+    plants.push(list[i % list.length] ?? "🌳");
+  }
+  return plants;
 }

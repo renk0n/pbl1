@@ -1,14 +1,16 @@
 import { useMemo, useState } from 'react'
 import { TALK_PROMPTS } from '../data/actions.ts'
 import type { Category } from '../data/questions.ts'
-import { addPoints, getTownStage } from '../game.ts'
+import { addPoints, getForestStage, type Season } from '../game.ts'
 import { difficultyLabel, isCorrect, pointsFor, shuffle, type RoundItem } from '../quiz.ts'
 import type { AnswerRecord } from '../review.ts'
-import { Town } from './Town.tsx'
+import { Forest } from './Forest.tsx'
 
 type Props = {
   items: RoundItem[]
   initialPoints: number // 前回の行動が「できた」ときのボーナス
+  season: Season // 森の季節
+  retryIds: number[] // 前回まちがえた問題（「もう一度」の印を出す）
   onFinish: (records: AnswerRecord[], points: number) => void
 }
 
@@ -16,9 +18,9 @@ const TAG_CLASS: Record<Category, string> = { しくみ: 'tag-cause', 緩和: 't
 
 type Feedback = { choiceIndex: number; correct: boolean; gained: number; grew: boolean }
 
-// ゲーム本編：選ぶ → 理由の解説 → 街が育つ、をくり返す。
+// ゲーム本編：選ぶ → 理由の解説 → 森が育つ、をくり返す。
 // 親子モードでは、こどもとおとなが交代で答え、解説のあとに「話してみよう」を出す。
-export function QuizScreen({ items, initialPoints, onFinish }: Props) {
+export function QuizScreen({ items, initialPoints, season, retryIds, onFinish }: Props) {
   const [index, setIndex] = useState(0)
   const [points, setPoints] = useState(initialPoints)
   const [records, setRecords] = useState<AnswerRecord[]>([])
@@ -36,7 +38,7 @@ export function QuizScreen({ items, initialPoints, onFinish }: Props) {
     const correct = isCorrect(question, choiceIndex)
     const gained = pointsFor(question, correct)
     const nextPoints = addPoints(points, gained)
-    setFeedback({ choiceIndex, correct, gained, grew: getTownStage(nextPoints).level > getTownStage(points).level })
+    setFeedback({ choiceIndex, correct, gained, grew: getForestStage(nextPoints).level > getForestStage(points).level })
     setPoints(nextPoints)
     setRecords([...records, { questionId: question.id, choiceIndex, correct }])
   }
@@ -54,7 +56,7 @@ export function QuizScreen({ items, initialPoints, onFinish }: Props) {
 
   return (
     <section className="card">
-      <Town points={points} />
+      <Forest points={points} season={season} />
       {item.turn && (
         <p className={`turn ${item.turn === 'こども' ? 'turn-child' : 'turn-adult'}`}>{item.turn}の番</p>
       )}
@@ -63,6 +65,7 @@ export function QuizScreen({ items, initialPoints, onFinish }: Props) {
           {index + 1} / {items.length} 問目
         </span>
         <span className={`tag ${TAG_CLASS[question.category]}`}>{question.category}</span>
+        {retryIds.includes(question.id) && <span className="retry-tag">前回まちがえた問題</span>}
         <span className="stars" title={`難易度 ${question.difficulty}`}>
           {difficultyLabel(question.difficulty)}
         </span>
@@ -87,8 +90,10 @@ export function QuizScreen({ items, initialPoints, onFinish }: Props) {
       {feedback && (
         <div className={`explain ${feedback.correct ? 'ok' : 'ng'}`}>
           <p className="result">
-            {feedback.correct ? `正解！ +${feedback.gained}pt` : `残念… 正解は「${correctText}」`}
-            {feedback.grew && <span className="grew"> 街が成長した！</span>}
+            {feedback.correct
+              ? `正解！ +${feedback.gained}pt 🌱`
+              : `残念… 正解は「${correctText}」${retryIds.includes(question.id) ? '' : '（次に遊ぶときにもう一度出るよ）'}`}
+            {feedback.grew && <span className="grew"> 森が育った！</span>}
           </p>
           <p className="why-label">なぜ？</p>
           <p>{question.explanation}</p>
@@ -100,7 +105,7 @@ export function QuizScreen({ items, initialPoints, onFinish }: Props) {
             </div>
           )}
           <button className="primary" onClick={next}>
-            {index + 1 >= items.length ? 'ふり返りへ' : '次の問題へ'}
+            {index + 1 >= items.length ? '次へ' : '次の問題へ'}
           </button>
         </div>
       )}

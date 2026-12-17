@@ -1,6 +1,7 @@
 // ふり返りとミニテストの集計、体験会アンケートのCSV。
 import { CATEGORIES, type Category, type Question } from './data/questions.ts'
 import { MODE_LABELS, type Mode } from './quiz.ts'
+import { GROUP_LABELS, normalizeNumber, type Participant } from './retry.ts'
 
 export type AnswerRecord = {
   questionId: number
@@ -81,6 +82,7 @@ export type ResultRow = {
   lastAction: LastAction
   todayAction: string
   survey: SurveyAnswers
+  participant: Participant // 体験会の組と参加番号
 }
 
 // 自由記述はカンマや改行が入ってもよいように "..." で囲み、" は "" にする。
@@ -106,8 +108,10 @@ export function toCsvRow(row: ResultRow): string {
     csvText(row.todayAction),
     csvText(survey.unclear),
     csvText(survey.wish),
+    GROUP_LABELS[row.participant.group],
+    csvText(normalizeNumber(row.participant.number)),
   ].join(',')
 }
 
 export const CSV_HEADER =
-  '日時,回答者,モード,事前テスト正答数,事後テスト正答数,伸び,獲得ポイント,楽しさ(1-5),家でやってみたい(1-5),家族と話したい(1-5),前回の行動,今日からやること,わかりにくかった言葉や問題,つまらなかったところ・あったらいい機能'
+  '日時,回答者,モード,事前テスト正答数,事後テスト正答数,伸び,獲得ポイント,楽しさ(1-5),家でやってみたい(1-5),家族と話したい(1-5),前回の行動,今日からやること,わかりにくかった言葉や問題,つまらなかったところ・あったらいい機能,組,参加番号'
