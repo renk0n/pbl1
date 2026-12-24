@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { QUESTIONS } from './data/questions.ts'
-import { categoriesWeakFirst, compareTests, summarizeByCategory, weakestCategory, type AnswerRecord } from './review.ts'
+import { categoriesWeakFirst, compareTests, starsFor, summarizeByCategory, weakestCategory, type AnswerRecord } from './review.ts'
 
 const rec = (questionId: number, correct: boolean): AnswerRecord => ({ questionId, choiceIndex: 0, correct })
 
@@ -24,5 +24,9 @@ describe('ふり返り', () => {
   it('苦手な分類を先に並べる', () => {
     expect(categoriesWeakFirst('緩和')).toEqual(['緩和', 'しくみ', '適応・備え'])
     expect(categoriesWeakFirst(null)).toEqual(['しくみ', '緩和', '適応・備え'])
+  })
+
+  it('正解の割合で星の数を決める', () => {
+    expect([starsFor(10, 10), starsFor(9, 10), starsFor(8, 10), starsFor(6, 10), starsFor(5, 10), starsFor(0, 0)]).toEqual([3, 3, 2, 2, 1, 1])
   })
 })

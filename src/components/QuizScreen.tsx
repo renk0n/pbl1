@@ -5,6 +5,7 @@ import { addPoints, comboBonus, getForestStage, type ForestStage, type Season } 
 import { CHALLENGE_DIFFICULTY, HINTS_PER_ROUND, difficultyLabel, hintRemove, isCorrect, pointsFor, shuffle, type RoundItem } from '../quiz.ts'
 import type { AnswerRecord } from '../review.ts'
 import { play } from '../sound.ts'
+import { Confetti } from './Confetti.tsx'
 import { Forest } from './Forest.tsx'
 
 export type QuizSummary = { records: AnswerRecord[]; points: number; maxCombo: number }
@@ -16,6 +17,9 @@ type Props = {
   retryIds: number[] // 前回まちがえた問題（「もう一度」の印を出す）
   onFinish: (summary: QuizSummary) => void
 }
+
+// 選択肢の A・B・C の色
+const MARK_COLORS = ['#ff6b6b', '#4d96ff', '#f5b301', '#9b6bff']
 
 const TAG_CLASS: Record<Category, string> = { しくみ: 'tag-cause', 緩和: 'tag-mitigation', '適応・備え': 'tag-adaptation' }
 
@@ -101,11 +105,29 @@ export function QuizScreen({ items, initialPoints, season, retryIds, onFinish }:
 
   return (
     <section className="card">
-      <Forest points={points} season={season} />
-      <div className="meta">
-        <span className="qnum">
-          {index + 1} / {items.length} 問目
+      <div className="hud">
+        <span className="hud-chip">
+          {index + 1}/{items.length}
         </span>
+        <div className="qdots" aria-hidden="true">
+          {items.map((_, i) => {
+            const r = records[i]
+            const state = r ? (r.correct ? 'is-ok' : 'is-ng') : i === index ? 'is-now' : ''
+            return <span key={i} className={`qdot ${state}`} />
+          })}
+        </div>
+        <span className="hud-chip hud-points">🌳 {points}pt</span>
+      </div>
+      <div className="forest-wrap">
+        <Forest points={points} season={season} />
+        {feedback?.correct && (
+          <span key={index} className="float-gain">
+            +{feedback.base + feedback.bonus}
+          </span>
+        )}
+      </div>
+      {feedback?.correct && <Confetti key={`c${index}`} count={feedback.combo >= 3 ? 48 : 24} />}
+      <div className="meta">
         <span className={`tag ${TAG_CLASS[question.category]}`}>{CATEGORY_LABELS[question.category]}</span>
         {isRetry && <span className="retry-tag">リベンジ問題</span>}
         {question.difficulty >= CHALLENGE_DIFFICULTY && <span className="challenge-tag">👑 チャレンジ問題</span>}
@@ -127,7 +149,9 @@ export function QuizScreen({ items, initialPoints, season, retryIds, onFinish }:
           }
           return (
             <button key={c} className={`choice ${state}`} onClick={() => answer(i)} disabled={feedback !== null}>
-              <span className="choice-mark">{String.fromCharCode(65 + pos)}</span>
+              <span className="choice-mark" style={{ background: MARK_COLORS[pos % MARK_COLORS.length] }}>
+                {String.fromCharCode(65 + pos)}
+              </span>
               {c}
             </button>
           )
@@ -188,6 +212,7 @@ export function QuizScreen({ items, initialPoints, season, retryIds, onFinish }:
 
       {showStage && (
         <div className="overlay" role="dialog" aria-label="森が育った" onClick={() => setShowStage(null)}>
+          <Confetti count={60} />
           <div className="overlay-card pop">
             <p className="overlay-title">🎉 森が育った！</p>
             <p className="overlay-stage">レベル{showStage.level + 1}「{showStage.name}」</p>

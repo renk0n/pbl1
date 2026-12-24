@@ -1,12 +1,15 @@
 import type { Badge } from '../rewards.ts'
 import { ZUKAN } from '../rewards.ts'
-import { compareTests, type AnswerRecord } from '../review.ts'
+import { compareTests, starsFor, type AnswerRecord } from '../review.ts'
+import { Confetti } from './Confetti.tsx'
 
 type Props = {
   before: AnswerRecord[] // はじめのうでだめし（復習のときは空）
   after: AnswerRecord[] // さいごのうでだめし（復習のときは空）
   points: number
   maxCombo: number
+  correct: number // クイズの正解数
+  total: number // クイズの問題数
   todayAction: string
   newFinds: string[] // 今回はじめて図鑑に入ったもの
   newBadges: Badge[] // 今回もらったバッジ
@@ -14,6 +17,8 @@ type Props = {
   onRestart: () => void
   onZukan: () => void
 }
+
+const RESULT_TITLES = ['ナイスチャレンジ！', 'すばらしい！', 'さいこうの森！']
 
 function growthMessage(gain: number): string {
   if (gain >= 3) return 'すごい！ちしきがぐんと育った！'
@@ -28,6 +33,8 @@ export function ResultScreen({
   after,
   points,
   maxCombo,
+  correct,
+  total,
   todayAction,
   newFinds,
   newBadges,
@@ -36,18 +43,32 @@ export function ResultScreen({
   onZukan,
 }: Props) {
   const hasTest = after.length > 0
+  const stars = starsFor(correct, total)
   const comparison = compareTests(before, after)
 
   return (
     <section className="card">
-      <p className="eyebrow">結果</p>
+      {stars >= 2 && <Confetti count={stars === 3 ? 70 : 40} />}
+      <div className="result-hero">
+        <p className="result-title">{RESULT_TITLES[stars - 1]}</p>
+        <div className="star-row" aria-label={`星${stars}つ`}>
+          {[1, 2, 3].map((n) => (
+            <span key={n} className={n <= stars ? 'on' : ''}>
+              ⭐
+            </span>
+          ))}
+        </div>
+        <p className="score-big">
+          {correct} / {total} 問正解
+        </p>
+      </div>
       <div className="stats">
         <div>
           <p className="stat-label">あつめたポイント</p>
           <p className="stat-num">{points}pt</p>
         </div>
         <div>
-          <p className="stat-label">さいだいれんぞく正解</p>
+          <p className="stat-label">れんぞく正解</p>
           <p className="stat-num">🔥{maxCombo}</p>
         </div>
       </div>

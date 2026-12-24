@@ -59,3 +59,12 @@ export function compareTests(before: AnswerRecord[], after: AnswerRecord[]): Tes
 
 // 前回きめた行動ができたか。前回がなければ空。
 export type LastAction = 'できた' | 'まだ' | ''
+
+// 結果の星の数（1〜3）。正解が9割以上で3つ、6割以上で2つ。
+export function starsFor(correct: number, total: number): 1 | 2 | 3 {
+  if (total === 0) return 1
+  const rate = correct / total
+  if (rate >= 0.9) return 3
+  if (rate >= 0.6) return 2
+  return 1
+}

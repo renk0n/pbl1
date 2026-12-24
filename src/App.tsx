@@ -160,9 +160,19 @@ export default function App() {
 
   return (
     <main className="app">
+      <div className="bg-leaves" aria-hidden="true">
+        {['🍃', '🌿', '🍃', '🍀', '🍃', '🌿'].map((l, i) => (
+          <span key={i} style={{ left: `${8 + i * 17}%`, animationDuration: `${14 + (i % 3) * 5}s`, animationDelay: `${-i * 3.5}s` }}>
+            {l}
+          </span>
+        ))}
+      </div>
       <header className="header">
         <h1>
-          <span aria-hidden="true">🌳</span> エコの森クイズ
+          <span className="logo-leaf" aria-hidden="true">
+            🌳
+          </span>{' '}
+          エコの森クイズ
         </h1>
         <p>答えて、理由を知って、森を育てよう</p>
         <button className="sound-toggle" onClick={toggleSound} aria-label={soundOn ? '効果音をオフにする' : '効果音をオンにする'}>
@@ -171,23 +181,37 @@ export default function App() {
       </header>
 
       {phase === 'title' && (
-        <section className="card">
+        <section className="card title-card">
           <HabitCard habit={habit} lastAction={lastAction} onAnswer={answerHabit} />
           <Forest points={progress.bestPoints} season={season} />
           {progress.bestPoints > 0 && <p className="hint">これまでのさいこう記録の森です。</p>}
-          <p className="lead">
-            気候変動のクイズに答えて、環境ポイントで森を育てよう！正解するたびに木や花が増え、森が育つと動物がやってきます。れんぞくで正解するとボーナス、遊ぶたびに季節も変わります。
-          </p>
-          <ol className="steps">
-            <li>はじめのうでだめし（6問）</li>
-            <li>クイズで森を育てる</li>
-            <li>ふり返りと「今日からやること」えらび</li>
-            <li>さいごのうでだめし（同じ6問）で、ちしきの育ちをチェック</li>
-          </ol>
-          <button className="mode start-button" onClick={start}>
+          <button className="start-button" onClick={start}>
             <span className="mode-name">▶ あそぶ</span>
             <span className="mode-desc">クイズ{SOLO_SIZE}問・約10分</span>
           </button>
+          <div className="chip-row">
+            <div>
+              <p className="chip-num">🏆 {progress.bestPoints}</p>
+              <p className="chip-label">さいこう記録</p>
+            </div>
+            <div>
+              <p className="chip-num">📖 {progress.found.length}</p>
+              <p className="chip-label">図鑑</p>
+            </div>
+            <div>
+              <p className="chip-num">🏅 {progress.badges.length}</p>
+              <p className="chip-label">バッジ</p>
+            </div>
+          </div>
+          <p className="lead">
+            クイズに正解すると、草原に木や花が生えて森が育つよ！森が大きくなると動物がやってくる。れんぞく正解でボーナス、遊ぶたびに季節も変わるよ。
+          </p>
+          <ol className="steps-row">
+            <li>うでだめし</li>
+            <li>クイズで森を育てる</li>
+            <li>今日からやることを決める</li>
+            <li>もう一度うでだめし</li>
+          </ol>
           <div className="action">
             <p className="why-label">リベンジ（復習）</p>
             {progress.mistakes.length > 0 ? (
@@ -202,7 +226,7 @@ export default function App() {
             )}
           </div>
           <button className="secondary" onClick={() => openZukan('title')}>
-            📖 図鑑とバッジ（図鑑 {progress.found.length}・バッジ {progress.badges.length}）
+            📖 図鑑とバッジを見る
           </button>
           <p className="hint">
             問題は全{QUESTIONS.length}問。記録はこの端末の中にだけ保存されます（名前などは保存しません）。
@@ -278,6 +302,8 @@ export default function App() {
             after={postRecords}
             points={quiz.points}
             maxCombo={quiz.maxCombo}
+            correct={countCorrect(quiz.records)}
+            total={quiz.records.length}
             todayAction={todayAction}
             newFinds={newFinds}
             newBadges={newBadges}
