@@ -368,3 +368,14 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .ticker-track, .logo-char, .sticker, .card::before, .card::after, .count-badge { animation: none !important; }
 }
+
+/* ===== 森の木：自前の絵で描いた木。生えるときにぐんと伸び、風でゆれる ===== */
+.tree { display: block; }
+.tree .sprout, .tree .sway { display: block; }
+.tree-svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 .4cqw 0 rgba(24,53,42,.25)); }
+.tree-shadow { position: absolute; left: 12%; right: 12%; bottom: -1.2cqw; height: 2.6cqw; border-radius: 50%; background: rgba(24,53,42,.22); }
+.tree-tree .sway { animation-name: wind-tree; }
+@keyframes wind-tree { from { transform: rotate(-2deg); } to { transform: rotate(2.5deg) skewX(-2deg); } }
+.tree .sprout { animation: tree-pop 1s cubic-bezier(.3,1.6,.5,1); }
+@keyframes tree-pop { 0% { transform: scale(.1, 0); } 60% { transform: scale(1.05, 1.15); } 100% { transform: scale(1); } }
+.tree-line { position: absolute; left: 0; width: 100%; bottom: 44%; height: 16%; }

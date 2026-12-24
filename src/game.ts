@@ -158,7 +158,7 @@ export type Slot = { x: number; depth: number };
  */
 export const PLANT_SLOTS: readonly Slot[] = Array.from({ length: MAX_PLANTS }, (_, i) => {
   const golden = 0.618033988749895;
-  const spread = Math.min(1, 0.35 + i / MAX_PLANTS); // だんだん広がる
+  const spread = Math.min(1, 0.75 + i / (MAX_PLANTS * 2)); // だんだん広がる
   const x = 50 + (((i * golden) % 1) - 0.5) * 92 * spread;
   const depth = ((i * 0.37 + 0.15) % 1) * 0.85 + 0.15;
   return { x: Math.round(x * 10) / 10, depth: Math.round(depth * 100) / 100 };

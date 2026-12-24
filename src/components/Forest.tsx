@@ -1,4 +1,5 @@
-import { FOREST_STAGES, PLANT_SLOTS, SEASON_PLANTS, forestPlants, getForestStage, plantGrowth, pointsToNextStage, type Season } from '../game.ts'
+import { PlantArt, TreeLine, plantKind } from './TreeArt.tsx'
+import { FOREST_STAGES, PLANT_SLOTS, forestPlants, getForestStage, plantGrowth, pointsToNextStage, type Season } from '../game.ts'
 
 type Props = {
   points: number
@@ -70,26 +71,30 @@ export function Forest({ points, season, visitors = [] }: Props) {
           ))}
         </div>
 
+        <TreeLine level={stage.level} season={season} />
+
         {plants.map((p, i) => {
           const slot = PLANT_SLOTS[i] ?? { x: 50, depth: 0.5 }
-          // 花や芽は木より小さく
-          const kindScale = SEASON_PLANTS[season].flowers.includes(p) ? 0.6 : p === '🌱' ? 0.7 : 1
-          const grow = plantGrowth(i, plants.length) * (0.85 + stage.level * 0.05) * kindScale
+          const kind = plantKind(p)
+          // 木は大きく、しげみや芽は小さく。手前（depth が大きい）ほど大きい
+          const width = kind === 'tree' ? 13 + slot.depth * 14 : kind === 'bush' ? 8 + slot.depth * 6 : 5 + slot.depth * 3
+          const grow = plantGrowth(i, plants.length) * (0.85 + stage.level * 0.05)
           return (
             <span
               key={i}
-              className="tree"
+              className={`tree tree-${kind}`}
               style={{
                 left: `${slot.x}%`,
                 bottom: `${3 + (1 - slot.depth) * 34}%`,
-                fontSize: `${(6 + slot.depth * 8).toFixed(2)}cqw`,
+                width: `${width.toFixed(2)}cqw`,
                 zIndex: Math.round(slot.depth * 100),
                 transform: `translateX(-50%) scale(${grow.toFixed(2)})`,
               }}
             >
+              <span className="tree-shadow" />
               <span className="sprout">
                 <span className="sway" style={{ animationDelay: `${(i * 0.37) % 2}s`, animationDuration: `${2.6 + (i % 4) * 0.4}s` }}>
-                  {p}
+                  <PlantArt emoji={p} season={season} />
                 </span>
               </span>
             </span>
