@@ -11,6 +11,7 @@ import {
   pointsToNextStage,
   seasonFor,
   secretVisitors,
+  speedBonus,
 } from "./game";
 
 describe("addPoints", () => {
@@ -120,5 +121,16 @@ describe("森の絵の配置", () => {
     expect(plantGrowth(9, 10)).toBeLessThan(plantGrowth(0, 10));
     expect(plantGrowth(0, 30)).toBe(1);
     expect(plantGrowth(0, 1)).toBeGreaterThan(0);
+  });
+});
+
+describe("speedBonus", () => {
+  it("5秒より早いと +10、10秒より早いと +5、それより遅いと 0", () => {
+    expect(speedBonus(0)).toBe(10);
+    expect(speedBonus(4999)).toBe(10);
+    expect(speedBonus(5000)).toBe(5);
+    expect(speedBonus(9999)).toBe(5);
+    expect(speedBonus(10000)).toBe(0);
+    expect(speedBonus(60000)).toBe(0);
   });
 });

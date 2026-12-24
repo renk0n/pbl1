@@ -1,8 +1,11 @@
 import { Icon } from './Icons.tsx'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { findTerms } from '../data/glossary.ts'
 import { CATEGORY_LABELS, type Category } from '../data/questions.ts'
-import { addPoints, comboBonus, getForestStage, type ForestStage, type Season } from '../game.ts'
+import { TIME_LIMIT_MS, addPoints, comboBonus, getForestStage, speedBonus, type ForestStage, type Season } from '../game.ts'
+import { MASCOT_NAME, mascotLine } from '../mascot.ts'
+import { canSpeak, speak, stopSpeaking } from '../speech.ts'
+import { CreatureArt } from './CreatureArt.tsx'
 import { CHALLENGE_DIFFICULTY, HINTS_PER_ROUND, difficultyLabel, hintRemove, isCorrect, pointsFor, shuffle, type RoundItem } from '../quiz.ts'
 import type { AnswerRecord } from '../review.ts'
 import { play } from '../sound.ts'
@@ -24,15 +27,12 @@ const MARK_COLORS = ['#ff6b6b', '#4d96ff', '#f5b301', '#9b6bff']
 
 const TAG_CLASS: Record<Category, string> = { しくみ: 'tag-cause', 緩和: 'tag-mitigation', '適応・備え': 'tag-adaptation' }
 
-// ガイド役のフクロウ先生のひとこと
-const PRAISE = ['すごい！', 'さすが！', 'その調子！', 'やったね！', 'てんさい！']
-const CHEER = ['おしい！', 'ここで覚えよう！', 'つぎはできる！']
-
 type Feedback = {
   choiceIndex: number
   correct: boolean
   base: number // 問題のポイント
   bonus: number // コンボのボーナス
+  speed: number // はやおしボーナス
   combo: number
   grewTo: ForestStage | null // 森のレベルが上がったら、その段階
 }
@@ -51,6 +51,13 @@ export function QuizScreen({ items, initialPoints, season, retryIds, onFinish }:
   const [showStage, setShowStage] = useState<ForestStage | null>(null)
   const item = items[index]
   const question = item?.question
+  // タイムアタック：問題が出た時刻（読み上げたら、そこから数えなおす）
+  const startRef = useRef(0)
+  const [timerKey, setTimerKey] = useState(0)
+  useEffect(() => {
+    startRef.current = performance.now()
+  }, [index, timerKey])
+  useEffect(() => () => stopSpeaking(), [])
 
   // 選択肢の並び順を問題ごとにシャッフルする（元の番号で採点する）
   const order = useMemo(() => (question ? shuffle(question.choices.map((_, i) => i)) : []), [question])
@@ -63,7 +70,6 @@ export function QuizScreen({ items, initialPoints, season, retryIds, onFinish }:
 
   function takeHint() {
     if (!question || feedback || hidden !== null || hintsLeft <= 0) return
-    play('tap')
     setHidden(hintRemove(question))
     setHintsLeft(hintsLeft - 1)
   }
@@ -74,11 +80,13 @@ export function QuizScreen({ items, initialPoints, season, retryIds, onFinish }:
     const nextCombo = correct ? combo + 1 : 0
     const base = pointsFor(question, correct, hidden !== null)
     const bonus = correct ? comboBonus(nextCombo) : 0
-    const nextPoints = addPoints(points, base + bonus)
+    const speed = correct ? speedBonus(performance.now() - startRef.current) : 0
+    const nextPoints = addPoints(points, base + bonus + speed)
     const before = getForestStage(points)
     const after = getForestStage(nextPoints)
     const grewTo = after.level > before.level ? after : null
-    setFeedback({ choiceIndex, correct, base, bonus, combo: nextCombo, grewTo })
+    stopSpeaking()
+    setFeedback({ choiceIndex, correct, base, bonus, speed, combo: nextCombo, grewTo })
     setPoints(nextPoints)
     setCombo(nextCombo)
     setMaxCombo(Math.max(maxCombo, nextCombo))
@@ -91,7 +99,17 @@ export function QuizScreen({ items, initialPoints, season, retryIds, onFinish }:
     else play('correct')
   }
 
+  function readQuestion() {
+    if (!question) return
+    const choices = order
+      .filter((i) => i !== hidden)
+      .map((i, pos) => `${String.fromCharCode(65 + pos)}、${question.choices[i]}`)
+    speak([question.text, ...choices].join('。'))
+    setTimerKey(timerKey + 1)
+  }
+
   function next() {
+    stopSpeaking()
     if (index + 1 >= items.length) {
       onFinish({ records, points, maxCombo })
     } else {
@@ -123,7 +141,7 @@ export function QuizScreen({ items, initialPoints, season, retryIds, onFinish }:
         <Forest points={points} season={season} />
         {feedback?.correct && (
           <span key={index} className="float-gain">
-            +{feedback.base + feedback.bonus}
+            +{feedback.base + feedback.bonus + feedback.speed}
           </span>
         )}
       </div>
@@ -137,7 +155,20 @@ export function QuizScreen({ items, initialPoints, season, retryIds, onFinish }:
         </span>
         {combo >= 2 && !feedback && <span className="combo-chip">🔥×{combo}</span>}
       </div>
-      <h2 className="question">{question.text}</h2>
+      {!feedback && (
+        <div className="timer" aria-hidden="true">
+          <span key={`${index}-${timerKey}`} className="timer-fill" style={{ animationDuration: `${TIME_LIMIT_MS}ms` }} />
+          <span className="timer-label">⚡ はやおし</span>
+        </div>
+      )}
+      <div className="question-row">
+        <h2 className="question">{question.text}</h2>
+        {canSpeak() && (
+          <button className="read-button" onClick={readQuestion} aria-label="問題を読み上げる">
+            <Icon name="sound-on" />
+          </button>
+        )}
+      </div>
       <div className="choices">
         {order.map((i, pos) => {
           const c = question.choices[i]
@@ -175,6 +206,7 @@ export function QuizScreen({ items, initialPoints, season, retryIds, onFinish }:
                     🔥×{feedback.combo} +{feedback.bonus}
                   </span>
                 )}
+                {feedback.speed > 0 && <span className="speed-bonus">⚡ +{feedback.speed}</span>}
               </>
             ) : (
               <>❌ ざんねん… 正解は「{correctText}」</>
@@ -183,10 +215,29 @@ export function QuizScreen({ items, initialPoints, season, retryIds, onFinish }:
           <p className="mascot">
             <Icon name="owl" className="mascot-face" />
             <span className="mascot-talk">
-              {feedback.correct ? PRAISE[index % PRAISE.length] : CHEER[index % CHEER.length]}
+              <span className="mascot-name">{MASCOT_NAME}</span>
+              {mascotLine(
+                {
+                  correct: feedback.correct,
+                  combo: feedback.combo,
+                  fast: feedback.speed >= 10,
+                  usedHint: hidden !== null,
+                  challenge: question.difficulty >= CHALLENGE_DIFFICULTY,
+                  retry: isRetry,
+                  grew: feedback.grewTo !== null,
+                },
+                index,
+              )}
             </span>
           </p>
-          <p className="why-label">なぜ？</p>
+          <p className="why-label">
+            なぜ？
+            {canSpeak() && (
+              <button className="read-button read-small" onClick={() => speak(question.explanation)} aria-label="解説を読み上げる">
+                <Icon name="sound-on" />
+              </button>
+            )}
+          </p>
           <p>{question.explanation}</p>
           {terms.length > 0 && (
             <details className="terms">
@@ -214,7 +265,15 @@ export function QuizScreen({ items, initialPoints, season, retryIds, onFinish }:
           <div className="overlay-card pop">
             <p className="overlay-title">🎉 森が育った！</p>
             <p className="overlay-stage">レベル{showStage.level + 1}「{showStage.name}」</p>
-            {showStage.animals.length > 0 && <p className="overlay-animals">{showStage.animals.join(' ')}</p>}
+            {showStage.animals.length > 0 && (
+              <p className="overlay-animals">
+                {showStage.animals.map((a) => (
+                  <span key={a} className="overlay-animal">
+                    <CreatureArt emoji={a} />
+                  </span>
+                ))}
+              </p>
+            )}
             <button className="primary" onClick={() => setShowStage(null)}>
               やったね！
             </button>

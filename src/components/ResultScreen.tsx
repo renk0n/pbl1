@@ -1,4 +1,5 @@
 import { BADGE_ICON, Icon } from './Icons.tsx'
+import { MASCOT_NAME, resultLine } from '../mascot.ts'
 import { ZukanArt } from './ZukanArt.tsx'
 import type { Badge } from '../rewards.ts'
 import { ZUKAN } from '../rewards.ts'
@@ -56,7 +57,7 @@ export function ResultScreen({
         <div className="star-row" aria-label={`星${stars}つ`}>
           {[1, 2, 3].map((n) => (
             <span key={n} className={n <= stars ? 'on' : ''}>
-              ⭐
+              <Icon name="star" />
             </span>
           ))}
         </div>
@@ -64,6 +65,13 @@ export function ResultScreen({
           {correct} / {total} 問正解
         </p>
       </div>
+      <p className="mascot">
+        <Icon name="owl" className="mascot-face" />
+        <span className="mascot-talk">
+          <span className="mascot-name">{MASCOT_NAME}</span>
+          {resultLine(stars)}
+        </span>
+      </p>
       <div className="stats">
         <div>
           <p className="stat-label">ポイント</p>

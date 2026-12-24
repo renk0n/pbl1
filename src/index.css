@@ -424,3 +424,25 @@ body {
 .quit-note { margin: 0; color: var(--soft); font-weight: 700; }
 .quit-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
 .quit-yes { background: #e0453b; }
+
+/* 読み上げボタン */
+.question-row { display: flex; gap: 10px; align-items: flex-start; }
+.question-row .question { flex: 1; }
+.read-button { flex: none; width: 44px; height: 44px; margin-top: 4px; display: grid; place-items: center; padding: 0; border: 3px solid #18352a; border-radius: 50%; background: #bfe6ff; box-shadow: 0 3px 0 #18352a; }
+.read-button:active { transform: translateY(2px); box-shadow: 0 1px 0 #18352a; }
+.read-button .icon { width: 24px; height: 24px; vertical-align: 0; }
+.read-small { display: inline-grid; width: 32px; height: 32px; margin: 0 0 0 8px; vertical-align: middle; border-width: 2px; }
+.read-small .icon { width: 18px; height: 18px; }
+
+/* タイムアタックのバー：だんだん短くなる */
+.timer { position: relative; height: 22px; border: 3px solid #18352a; border-radius: 999px; background: #fff; overflow: hidden; }
+.timer-fill { position: absolute; inset: 0; background: linear-gradient(90deg, #ff7a3d, #ffd23f, #6fcf4d); transform-origin: 0 50%; animation: timer-run linear forwards; }
+@keyframes timer-run { from { transform: scaleX(1); } 33% { filter: none; } to { transform: scaleX(0); filter: grayscale(1); } }
+.timer-label { position: relative; display: block; text-align: center; font-size: 12px; font-weight: 800; line-height: 16px; color: #18352a; }
+.speed-bonus { margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: #bfe6ff; border: 2px solid #18352a; font-size: .8em; white-space: nowrap; }
+
+/* モリーの名前 */
+.mascot-name { display: block; font-size: 11px; color: var(--accent-dark); font-weight: 800; }
+.overlay-animals { display: flex; justify-content: center; gap: 8px; }
+.overlay-animal { display: block; width: 48px; }
+.overlay-animal svg { display: block; width: 100%; height: auto; }

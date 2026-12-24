@@ -132,6 +132,17 @@ export function comboBonus(combo: number): number {
   return Math.min((combo - 1) * 5, MAX_COMBO_BONUS);
 }
 
+// ---- タイムアタック ----
+// 問題が出てから早く正解するほどボーナス。時間切れでも答えられる（ボーナスがなくなるだけ）。
+export const TIME_LIMIT_MS = 15000;
+
+/** 答えるまでにかかった時間（ミリ秒）から、はやおしボーナスを決める */
+export function speedBonus(elapsedMs: number): number {
+  if (elapsedMs < 5000) return 10;
+  if (elapsedMs < 10000) return 5;
+  return 0;
+}
+
 // ---- ひみつの動物 ----
 // 特別な条件をクリアすると、その回の森にだけ遊びに来る。図鑑にも登録される。
 
