@@ -12,6 +12,7 @@ import {
   seasonFor,
   secretVisitors,
   speedBonus,
+  stageAnimals,
 } from "./game";
 
 describe("addPoints", () => {
@@ -44,8 +45,10 @@ describe("getForestStage", () => {
   });
 
   it("育つほど動物が増える", () => {
-    expect(getForestStage(0).animals).toEqual([]);
-    expect(getForestStage(250).animals.length).toBeGreaterThan(getForestStage(180).animals.length);
+    for (const season of ["春", "夏", "秋", "冬"] as const) {
+      expect(stageAnimals(0, season)).toEqual([]);
+      expect(stageAnimals(5, season).length).toBeGreaterThan(stageAnimals(4, season).length);
+    }
   });
 });
 
@@ -102,7 +105,7 @@ describe("ひみつの動物", () => {
   });
 
   it("動物の絵文字は1ぴきずつ分かれている（🐿️ が2つに割れない）", () => {
-    expect(getForestStage(250).animals).toHaveLength(7);
+    expect(stageAnimals(5, "春")).toHaveLength(7);
   });
 });
 
@@ -132,5 +135,14 @@ describe("speedBonus", () => {
     expect(speedBonus(9999)).toBe(5);
     expect(speedBonus(10000)).toBe(0);
     expect(speedBonus(60000)).toBe(0);
+  });
+});
+
+describe("stageAnimals", () => {
+  it("冬の森には虫がいない", () => {
+    const bugs = ["🐛", "🦋", "🐝", "🐞", "🪲", "🦗", "トンボ"];
+    for (let level = 0; level <= 5; level++) {
+      expect(stageAnimals(level, "冬").some((a) => bugs.includes(a))).toBe(false);
+    }
   });
 });

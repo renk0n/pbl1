@@ -2,7 +2,7 @@ import { Icon } from './Icons.tsx'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { findTerms } from '../data/glossary.ts'
 import { CATEGORY_LABELS, type Category } from '../data/questions.ts'
-import { TIME_LIMIT_MS, addPoints, comboBonus, getForestStage, speedBonus, type ForestStage, type Season } from '../game.ts'
+import { TIME_LIMIT_MS, addPoints, comboBonus, getForestStage, speedBonus, stageAnimals, type ForestStage, type Season } from '../game.ts'
 import { MASCOT_NAME, mascotLine } from '../mascot.ts'
 import { canSpeak, speak, stopSpeaking } from '../speech.ts'
 import { CreatureArt } from './CreatureArt.tsx'
@@ -265,9 +265,9 @@ export function QuizScreen({ items, initialPoints, season, retryIds, onFinish }:
           <div className="overlay-card pop">
             <p className="overlay-title">🎉 森が育った！</p>
             <p className="overlay-stage">レベル{showStage.level + 1}「{showStage.name}」</p>
-            {showStage.animals.length > 0 && (
+            {stageAnimals(showStage.level, season).length > 0 && (
               <p className="overlay-animals">
-                {showStage.animals.map((a) => (
+                {stageAnimals(showStage.level, season).map((a) => (
                   <span key={a} className="overlay-animal">
                     <CreatureArt emoji={a} />
                   </span>

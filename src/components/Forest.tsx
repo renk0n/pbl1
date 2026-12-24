@@ -1,6 +1,6 @@
 import { CREATURE_SIZE, Cloud, CreatureArt, Falling } from './CreatureArt.tsx'
 import { PlantArt, TreeLine, plantKind } from './TreeArt.tsx'
-import { FOREST_STAGES, PLANT_SLOTS, forestPlants, getForestStage, plantGrowth, pointsToNextStage, type Season } from '../game.ts'
+import { FOREST_STAGES, PLANT_SLOTS, forestPlants, getForestStage, stageAnimals, plantGrowth, pointsToNextStage, type Season } from '../game.ts'
 
 type Props = {
   points: number
@@ -10,7 +10,7 @@ type Props = {
 
 const SEASON_CLASS: Record<Season, string> = { 春: 'spring', 夏: 'summer', 秋: 'autumn', 冬: 'winter' }
 // 空を飛ぶ動物（ほかは地面を歩く）
-const FLYERS = ['🦋', '🐝', '🐦', '🦉']
+const FLYERS = ['🦋', '🐝', '🐦', '🦉', 'トンボ', '🦢']
 
 // 草原の草（決まった位置に並べ、風でゆれる）
 // y は草原の上からの位置（%）。手前（下）ほど草を大きくして、奥行きを出す
@@ -40,7 +40,7 @@ export function Forest({ points, season, visitors = [] }: Props) {
   const stage = getForestStage(points)
   const next = pointsToNextStage(points)
   const plants = forestPlants(points, season)
-  const animals = [...stage.animals, ...visitors]
+  const animals = [...stageAnimals(stage.level, season), ...visitors]
   const walkers = animals.filter((a) => !FLYERS.includes(a))
   const flyers = animals.filter((a) => FLYERS.includes(a))
   const nextStage = FOREST_STAGES[stage.level + 1]

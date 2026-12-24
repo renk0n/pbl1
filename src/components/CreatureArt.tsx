@@ -214,6 +214,125 @@ function Frog() {
   )
 }
 
+
+function Ladybug() {
+  return (
+    <svg viewBox="0 0 100 70">
+      <circle cx="80" cy="42" r="12" fill="#2b2b2b" />
+      <ellipse cx="48" cy="42" rx="34" ry="26" fill="#e74c3c" />
+      <path d="M82 42 L14 42" stroke="#2b2b2b" strokeWidth="3" />
+      <circle cx="34" cy="30" r="5" fill="#2b2b2b" />
+      <circle cx="58" cy="30" r="5" fill="#2b2b2b" />
+      <circle cx="36" cy="54" r="4.5" fill="#2b2b2b" />
+      <circle cx="60" cy="54" r="4.5" fill="#2b2b2b" />
+      <circle cx="84" cy="39" r="2.4" fill="#fff" />
+      <path d="M86 32 Q90 22 96 22" stroke="#2b2b2b" strokeWidth="2" fill="none" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function Beetle() {
+  return (
+    <svg viewBox="0 0 110 70">
+      <path d="M86 30 Q96 10 106 8 Q100 18 98 30 Z" fill="#4a2a14" />
+      <path d="M96 20 L104 22" stroke="#4a2a14" strokeWidth="3" strokeLinecap="round" />
+      <path d="M30 56 L22 66 M50 58 L48 68 M70 56 L76 66" stroke="#2b1b10" strokeWidth="3" strokeLinecap="round" />
+      <ellipse cx="48" cy="40" rx="36" ry="22" fill="#6b3a1c" />
+      <path d="M48 18 V62" stroke="#3d200e" strokeWidth="2.5" />
+      <ellipse cx="38" cy="30" rx="12" ry="5" fill="#a0633a" opacity=".7" />
+      <ellipse cx="88" cy="40" rx="12" ry="11" fill="#4a2a14" />
+      <circle cx="92" cy="37" r="2.4" fill="#fff" />
+    </svg>
+  )
+}
+
+function Cricket() {
+  return (
+    <svg viewBox="0 0 110 70">
+      <path d="M86 30 Q100 6 108 4 M88 32 Q104 14 110 14" stroke="#3a2a16" strokeWidth="2" fill="none" strokeLinecap="round" />
+      <path d="M30 44 Q20 20 10 60 M40 50 L36 66 M66 50 L72 66" stroke="#3a2a16" strokeWidth="3.5" fill="none" strokeLinecap="round" />
+      <ellipse cx="54" cy="42" rx="32" ry="15" fill="#5a4120" />
+      <path d="M30 34 Q54 22 80 34 Q54 40 30 34 Z" fill="#7a5a2c" />
+      <circle cx="86" cy="38" r="11" fill="#5a4120" />
+      <Eye x={90} y={35} r={2.6} />
+    </svg>
+  )
+}
+
+function Dragonfly() {
+  return (
+    <svg viewBox="0 0 110 70">
+      <g className="wing wing-l" fill="#d6f1ff" opacity=".9" stroke="#9cd3ee" strokeWidth="1.5">
+        <ellipse cx="66" cy="18" rx="10" ry="18" transform="rotate(-20 66 18)" />
+        <ellipse cx="52" cy="20" rx="9" ry="16" transform="rotate(20 52 20)" />
+      </g>
+      <rect x="6" y="32" width="54" height="7" rx="3.5" fill="#e8622c" />
+      {[16, 26, 36, 46].map((x) => (
+        <rect key={x} x={x} y="32" width="2" height="7" fill="#b8401b" />
+      ))}
+      <ellipse cx="66" cy="35" rx="10" ry="7" fill="#e8622c" />
+      <g className="wing wing-r" fill="#d6f1ff" opacity=".9" stroke="#9cd3ee" strokeWidth="1.5">
+        <ellipse cx="66" cy="52" rx="10" ry="18" transform="rotate(20 66 52)" />
+        <ellipse cx="52" cy="50" rx="9" ry="16" transform="rotate(-20 52 50)" />
+      </g>
+      <circle cx="82" cy="35" r="9" fill="#c0392b" />
+      <circle cx="86" cy="31" r="4" fill="#3a1a10" />
+      <circle cx="86" cy="39" r="4" fill="#3a1a10" />
+    </svg>
+  )
+}
+
+function Tanuki() {
+  return (
+    <svg viewBox="0 0 100 100">
+      <path d="M22 72 Q2 76 6 54 Q16 62 26 60 Z" fill="#6b4f36" />
+      <path d="M6 54 Q8 60 12 62 L10 58 Z" fill="#3a2a1c" />
+      <ellipse cx="26" cy="90" rx="9" ry="5" fill="#3a2a1c" />
+      <ellipse cx="56" cy="90" rx="9" ry="5" fill="#3a2a1c" />
+      <ellipse cx="42" cy="66" rx="28" ry="24" fill="#8a6a48" />
+      <ellipse cx="46" cy="72" rx="14" ry="14" fill="#d9c09a" />
+      <path d="M60 24 L64 10 L72 22 Z M84 22 L90 10 L92 26 Z" fill="#5a4230" />
+      <circle cx="74" cy="38" r="20" fill="#8a6a48" />
+      <path d="M58 38 Q66 30 76 38 Q86 30 94 38 Q92 48 76 46 Q62 48 58 38 Z" fill="#3a2a1c" />
+      <ellipse cx="84" cy="48" rx="9" ry="7" fill="#f2e2c6" />
+      <circle cx="91" cy="46" r="2.6" fill="#2b1b12" />
+      <circle cx="68" cy="38" r="2.6" fill="#fff" />
+      <circle cx="84" cy="38" r="2.6" fill="#fff" />
+    </svg>
+  )
+}
+
+function Rabbit() {
+  return (
+    <svg viewBox="0 0 100 100">
+      <ellipse cx="66" cy="18" rx="7" ry="20" fill="#fff" transform="rotate(-10 66 18)" />
+      <ellipse cx="80" cy="20" rx="7" ry="20" fill="#f4f4f4" transform="rotate(15 80 20)" />
+      <ellipse cx="66" cy="18" rx="3" ry="13" fill="#ffc4d2" transform="rotate(-10 66 18)" />
+      <circle cx="16" cy="66" r="8" fill="#fff" />
+      <ellipse cx="44" cy="70" rx="30" ry="22" fill="#fff" />
+      <ellipse cx="54" cy="90" rx="12" ry="5" fill="#eceff3" />
+      <circle cx="74" cy="48" r="18" fill="#fff" />
+      <Eye x={80} y={45} />
+      <Cheek x={80} y={55} />
+      <circle cx="90" cy="51" r="2.2" fill="#ff9fb3" />
+      <path d="M30 62 Q44 56 58 64" stroke="#e3e8ee" strokeWidth="3" fill="none" />
+    </svg>
+  )
+}
+
+function Swan() {
+  return (
+    <svg viewBox="0 0 110 70">
+      <path className="wing wing-l" d="M30 36 Q44 4 72 20 Q56 36 30 36 Z" fill="#eef3f8" />
+      <ellipse cx="44" cy="44" rx="34" ry="16" fill="#fff" />
+      <path d="M68 40 Q82 36 80 20 Q78 8 88 8 Q96 8 98 16" stroke="#fff" strokeWidth="9" fill="none" strokeLinecap="round" />
+      <path d="M96 13 L108 18 L97 21 Z" fill="#ffb300" />
+      <circle cx="92" cy="13" r="2" fill="#2b2b2b" />
+      <path d="M12 40 L2 34 L8 46 Z" fill="#fff" />
+    </svg>
+  )
+}
+
 const CREATURES: Record<string, () => React.JSX.Element> = {
   '🐛': Caterpillar,
   '🦋': Butterfly,
@@ -225,6 +344,13 @@ const CREATURES: Record<string, () => React.JSX.Element> = {
   '🦊': Fox,
   '🐻': Bear,
   '🐸': Frog,
+  '🐞': Ladybug,
+  '🪲': Beetle,
+  '🦗': Cricket,
+  トンボ: Dragonfly,
+  '🦝': Tanuki,
+  '🐇': Rabbit,
+  '🦢': Swan,
 }
 
 // 動物ごとの大きさ（森の絵の幅に対する %）
@@ -239,6 +365,13 @@ export const CREATURE_SIZE: Record<string, number> = {
   '🦊': 12,
   '🐻': 12,
   '🐸': 8,
+  '🐞': 6,
+  '🪲': 8,
+  '🦗': 7,
+  トンボ: 9,
+  '🦝': 11,
+  '🐇': 9,
+  '🦢': 12,
 }
 
 export function CreatureArt({ emoji }: { emoji: string }) {

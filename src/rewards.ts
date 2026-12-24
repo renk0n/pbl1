@@ -1,6 +1,6 @@
 // 遊ぶたびに残る「ごほうび」：いきもの図鑑とバッジ、これまでの記録。
 // 画面のことは書かず、計算だけをする（自動テストで確かめる）。
-import { FOREST_STAGES, SEASONS, SEASON_PLANTS, forestPlants, getForestStage, secretVisitors, type RoundStats, type Season } from './game.ts'
+import { FOREST_STAGES, SEASONS, SEASON_PLANTS, forestPlants, getForestStage, secretVisitors, stageAnimals, type RoundStats, type Season } from './game.ts'
 
 // ---- いきもの図鑑 ----
 
@@ -21,6 +21,13 @@ const ANIMAL_NAMES: Record<string, string> = {
   '🐦': '小鳥',
   '🦌': 'シカ',
   '🦉': 'フクロウ',
+  '🐞': 'テントウムシ',
+  '🪲': 'カブトムシ',
+  '🦗': 'スズムシ',
+  トンボ: 'トンボ',
+  '🦝': 'タヌキ',
+  '🐇': 'ウサギ',
+  '🦢': 'ハクチョウ',
 }
 
 const PLANT_NAMES: Record<string, string> = {
@@ -40,13 +47,15 @@ const PLANT_NAMES: Record<string, string> = {
   '❄️': '雪の結晶',
 }
 
-// 動物：その動物が初めて来る段階を、見つけ方のヒントにする
+// 動物：その動物が初めて来る段階と季節を、見つけ方のヒントにする
 function animalEntries(): ZukanEntry[] {
   const entries: ZukanEntry[] = []
   for (const stage of FOREST_STAGES) {
-    for (const a of stage.animals) {
-      if (entries.some((e) => e.emoji === a)) continue
-      entries.push({ emoji: a, name: ANIMAL_NAMES[a] ?? a, kind: 'どうぶつ', hint: `森を「${stage.name}」まで育てる` })
+    for (const season of SEASONS) {
+      for (const a of stageAnimals(stage.level, season)) {
+        if (entries.some((e) => e.emoji === a)) continue
+        entries.push({ emoji: a, name: ANIMAL_NAMES[a] ?? a, kind: 'どうぶつ', hint: `${season}の森を「${stage.name}」まで育てる` })
+      }
     }
   }
   return entries
@@ -75,7 +84,7 @@ export const ZUKAN: readonly ZukanEntry[] = [
 
 /** その回の森で見つかったもの（動物・植物・ひみつの動物）。芽 🌱 は図鑑に入れない。 */
 export function foundInRound(points: number, season: Season, stats: RoundStats): string[] {
-  const seen = [...getForestStage(points).animals, ...forestPlants(points, season), ...secretVisitors(stats)]
+  const seen = [...stageAnimals(getForestStage(points).level, season), ...forestPlants(points, season), ...secretVisitors(stats)]
   return [...new Set(seen)].filter((e) => ZUKAN.some((z) => z.emoji === e))
 }
 

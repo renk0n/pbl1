@@ -7,7 +7,6 @@ export type ForestStage = {
   level: number; // 段階の番号（0から）
   name: string; // 段階の名前
   minPoints: number; // この段階になるのに必要なポイント
-  animals: string[]; // この段階でやってくる動物（絵文字。いなければ空）
   description: string; // 画面に出す説明
 };
 
@@ -16,7 +15,6 @@ const FIRST_STAGE: ForestStage = {
   level: 0,
   name: "草原",
   minPoints: 0,
-  animals: [],
   description: "風がふきぬける草原。正解すると木の芽が出るよ。",
 };
 
@@ -27,11 +25,11 @@ const FIRST_STAGE: ForestStage = {
  */
 export const FOREST_STAGES: readonly ForestStage[] = [
   FIRST_STAGE,
-  { level: 1, name: "芽が出た", minPoints: 30, animals: [], description: "小さな芽が顔を出した。" },
-  { level: 2, name: "若い木の林", minPoints: 70, animals: ["🐛"], description: "若い木が育って、虫がやってきた。" },
-  { level: 3, name: "花がさく林", minPoints: 120, animals: ["🐛", "🦋", "🐝"], description: "花がさいて、チョウやハチが集まってきた。" },
-  { level: 4, name: "動物の森", minPoints: 180, animals: ["🐛", "🦋", "🐝", "🐿️", "🐦"], description: "リスや小鳥がすみはじめた。" },
-  { level: 5, name: "大きな森", minPoints: 250, animals: ["🐛", "🦋", "🐝", "🐿️", "🐦", "🦌", "🦉"], description: "シカやフクロウもくらす、ゆたかな森になった！" },
+  { level: 1, name: "芽が出た", minPoints: 30, description: "小さな芽が顔を出した。" },
+  { level: 2, name: "若い木の林", minPoints: 70, description: "若い木が育って、生きものがやってきた。" },
+  { level: 3, name: "花がさく林", minPoints: 120, description: "生きものがふえてきた。" },
+  { level: 4, name: "動物の森", minPoints: 180, description: "リスや小鳥がすみはじめた。" },
+  { level: 5, name: "大きな森", minPoints: 250, description: "大きな動物もくらす、ゆたかな森になった！" },
 ];
 
 /**
@@ -80,6 +78,23 @@ export function seasonFor(date: Date): Season {
   if (month >= 6 && month <= 8) return "夏";
   if (month >= 9 && month <= 11) return "秋";
   return "冬";
+}
+
+/**
+ * 季節ごとに森にやってくる動物（段階ごと。0〜1段階はまだいない）。
+ * 冬は虫がいないので、ウサギや冬の鳥にする。絵文字のない生きもの（トンボ）は名前で書く。
+ */
+export const SEASON_ANIMALS: Record<Season, readonly string[][]> = {
+  春: [[], [], ["🐛"], ["🐛", "🦋", "🐝"], ["🐛", "🦋", "🐝", "🐿️", "🐦"], ["🐛", "🦋", "🐝", "🐿️", "🐦", "🦌", "🦉"]],
+  夏: [[], [], ["🐞"], ["🐞", "🦋", "🪲"], ["🐞", "🦋", "🪲", "🐿️", "🐦"], ["🐞", "🦋", "🪲", "🐿️", "🐦", "🦌", "🦉"]],
+  秋: [[], [], ["🦗"], ["🦗", "トンボ", "🐦"], ["🦗", "トンボ", "🐦", "🐿️", "🦝"], ["🦗", "トンボ", "🐦", "🐿️", "🦝", "🦌", "🦉"]],
+  冬: [[], [], ["🐦"], ["🐦", "🐇"], ["🐦", "🐇", "🐿️", "🦉"], ["🐦", "🐇", "🐿️", "🦉", "🦌", "🦢"]],
+};
+
+/** その段階・季節の森にいる動物 */
+export function stageAnimals(level: number, season: Season): string[] {
+  const list = SEASON_ANIMALS[season];
+  return [...(list[Math.min(level, list.length - 1)] ?? [])];
 }
 
 /** 季節ごとに森に生える植物（木と花を交互に並べる） */
