@@ -9,6 +9,7 @@ export type SoundName = 'correct' | 'wrong' | 'combo' | 'grow' | 'badge' | 'tap'
 let ctx: AudioContext | null = null
 let sfxOut: GainNode | null = null
 let bgmOut: GainNode | null = null
+let dryOut: GainNode | null = null // やまびこを付けない音（ボタンの音）
 let enabled = true
 let unlocked = false // 画面を一度さわったら true（それまでブラウザが音を出させてくれない）
 
@@ -42,6 +43,9 @@ function audio(): AudioContext | null {
       out.connect(warm)
       out.connect(echo)
     }
+    dryOut = c.createGain()
+    dryOut.gain.value = 0.7
+    dryOut.connect(warm)
     ctx = c
   }
   if (ctx.state === 'suspended') void ctx.resume()
@@ -150,8 +154,9 @@ export function play(name: SoundName): void {
   if (!enabled) return
   try {
     const c = audio()
-    if (!c || !sfxOut) return
-    SFX[name](sfxOut, c.currentTime + 0.01)
+    const out = name === 'tap' ? dryOut : sfxOut
+    if (!c || !out) return
+    SFX[name](out, c.currentTime + 0.01)
   } catch {
     // 音が出せない環境では何もしない
   }
