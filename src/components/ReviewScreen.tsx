@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { DAILY_ACTIONS } from '../data/actions.ts'
-import { CATEGORY_NOTES, type Category } from '../data/questions.ts'
+import { CATEGORY_LABELS, CATEGORY_NOTES, type Category } from '../data/questions.ts'
 import type { RoundItem, Turn } from '../quiz.ts'
 import { categoriesWeakFirst, countCorrect, summarizeByCategory, weakestCategory, type AnswerRecord } from '../review.ts'
 import type { Season } from '../game.ts'
@@ -11,13 +11,15 @@ type Props = {
   records: AnswerRecord[]
   points: number
   season: Season
+  visitors: string[] // ひみつの動物
+  nextLabel: string // 次へ進むボタンの文字
   onNext: (todayAction: string) => void
 }
 
 const TURNS: Turn[] = ['こども', 'おとな']
 
 // ふり返り：分類ごとの正答数、まちがえた問題の解説、「今日からやること」を1つ決める。
-export function ReviewScreen({ items, records, points, season, onNext }: Props) {
+export function ReviewScreen({ items, records, points, season, visitors, nextLabel, onNext }: Props) {
   const [chosen, setChosen] = useState('')
   const questions = items.map((i) => i.question)
   const summary = summarizeByCategory(records, questions)
@@ -32,7 +34,10 @@ export function ReviewScreen({ items, records, points, season, onNext }: Props) 
   return (
     <section className="card">
       <p className="eyebrow">ふり返り</p>
-      <Forest points={points} season={season} />
+      <p className="score-big">
+        {countCorrect(records)} / {records.length} 問正解
+      </p>
+      <Forest points={points} season={season} visitors={visitors} />
       {isFamily && (
         <div className="turn-score">
           {TURNS.map((t) => (
@@ -53,7 +58,7 @@ export function ReviewScreen({ items, records, points, season, onNext }: Props) 
         <tbody>
           {summary.map((s) => (
             <tr key={s.category}>
-              <td>{s.category}</td>
+              <td>{CATEGORY_LABELS[s.category]}</td>
               <td>{CATEGORY_NOTES[s.category]}</td>
               <td>
                 {s.correct} / {s.total}
@@ -65,7 +70,7 @@ export function ReviewScreen({ items, records, points, season, onNext }: Props) 
 
       {wrong.length > 0 && (
         <details className="wrong-list">
-          <summary>まちがえた問題をもう一度読む（{wrong.length}問・次に遊ぶときにもう一度出ます）</summary>
+          <summary>まちがえた問題をもう一度読む（{wrong.length}問・次に遊ぶときにリベンジできます）</summary>
           {wrong.map((r) => {
             const q = questions.find((x) => x.id === r.questionId)
             if (!q) return null
@@ -93,7 +98,7 @@ export function ReviewScreen({ items, records, points, season, onNext }: Props) 
       </div>
 
       <button className="primary" onClick={() => onNext(chosen)} disabled={chosen === ''}>
-        これにきめて事後テストへ
+        {nextLabel}
       </button>
     </section>
   )
@@ -110,7 +115,7 @@ function ActionGroup({ category, recommended, chosen, onChoose }: GroupProps) {
   return (
     <div className="action-group">
       <p className="action-cat">
-        {category}
+        {CATEGORY_LABELS[category]}
         {recommended && <span className="badge">おすすめ</span>}
       </p>
       {DAILY_ACTIONS[category].map((a) => (

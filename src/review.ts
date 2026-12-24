@@ -1,7 +1,5 @@
-// ふり返りとミニテストの集計、体験会アンケートのCSV。
+// ふり返りと「うでだめし」（プレイ前後の6問）の集計。
 import { CATEGORIES, type Category, type Question } from './data/questions.ts'
-import { MODE_LABELS, type Mode } from './quiz.ts'
-import { GROUP_LABELS, normalizeNumber, type Participant } from './retry.ts'
 
 export type AnswerRecord = {
   questionId: number
@@ -59,59 +57,5 @@ export function compareTests(before: AnswerRecord[], after: AnswerRecord[]): Tes
   return { before: b, after: a, total: after.length, gain: a - b }
 }
 
-export type Respondent = '小学生' | '中学生' | '高校生以上' | '保護者'
-export const RESPONDENTS: Respondent[] = ['小学生', '中学生', '高校生以上', '保護者']
-
 // 前回きめた行動ができたか。前回がなければ空。
 export type LastAction = 'できた' | 'まだ' | ''
-
-export type SurveyAnswers = {
-  respondent: Respondent
-  fun: number // 楽しかった（1〜5）
-  willAct: number // 家でもやってみたい（1〜5）
-  talk: number // 家族と話してみたい（1〜5）
-  unclear: string // わかりにくかった言葉や問題
-  wish: string // つまらなかったところ・あったらいい機能
-}
-
-export type ResultRow = {
-  date: string
-  mode: Mode
-  comparison: TestComparison
-  points: number
-  lastAction: LastAction
-  todayAction: string
-  survey: SurveyAnswers
-  participant: Participant // 体験会の組と参加番号
-}
-
-// 自由記述はカンマや改行が入ってもよいように "..." で囲み、" は "" にする。
-function csvText(text: string): string {
-  return `"${text.replaceAll('"', '""')}"`
-}
-
-// 体験会の集計用に、1人分の結果を1行のCSVにする。
-export function toCsvRow(row: ResultRow): string {
-  const { survey, comparison } = row
-  return [
-    csvText(row.date),
-    survey.respondent,
-    MODE_LABELS[row.mode],
-    comparison.before,
-    comparison.after,
-    comparison.gain,
-    row.points,
-    survey.fun,
-    survey.willAct,
-    survey.talk,
-    row.lastAction,
-    csvText(row.todayAction),
-    csvText(survey.unclear),
-    csvText(survey.wish),
-    GROUP_LABELS[row.participant.group],
-    csvText(normalizeNumber(row.participant.number)),
-  ].join(',')
-}
-
-export const CSV_HEADER =
-  '日時,回答者,モード,事前テスト正答数,事後テスト正答数,伸び,獲得ポイント,楽しさ(1-5),家でやってみたい(1-5),家族と話したい(1-5),前回の行動,今日からやること,わかりにくかった言葉や問題,つまらなかったところ・あったらいい機能,組,参加番号'

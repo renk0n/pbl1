@@ -101,8 +101,21 @@ export function isCorrect(question: Question, choiceIndex: number): boolean {
 }
 
 // 正解なら難易度×10ポイント。不正解は0ポイント。
-export function pointsFor(question: Question, correct: boolean): number {
-  return correct ? question.difficulty * 10 : 0
+// ヒントを使って正解したときは半分（5の倍数に切り捨て）。
+export function pointsFor(question: Question, correct: boolean, usedHint = false): number {
+  if (!correct) return 0
+  const full = question.difficulty * 10
+  return usedHint ? Math.floor(full / 2 / 5) * 5 : full
+}
+
+// ---- ヒント ----
+// 1回のプレイで使える回数。使うと、まちがいの選択肢が1つ消える。
+export const HINTS_PER_ROUND = 2
+
+/** 消す選択肢（まちがいのうち1つ）の番号を選ぶ */
+export function hintRemove(question: Question, random: Random = Math.random): number {
+  const wrong = question.choices.map((_, i) => i).filter((i) => i !== question.answer)
+  return wrong[Math.floor(random() * wrong.length)] ?? -1
 }
 
 export function difficultyLabel(difficulty: number): string {

@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { CATEGORIES, QUESTIONS, TEST_QUESTION_IDS } from './data/questions.ts'
-import { getTestQuestions, isCorrect, pickFamilyQuestions, pickRound, pickSoloQuestions, pointsFor, shuffle } from './quiz.ts'
+import {
+  getTestQuestions,
+  hintRemove,
+  isCorrect,
+  pickFamilyQuestions,
+  pickRound,
+  pickSoloQuestions,
+  pointsFor,
+  shuffle,
+} from './quiz.ts'
 
 describe('問題データ', () => {
   it('IDが重複していない', () => {
@@ -80,5 +89,24 @@ describe('出題と採点', () => {
     expect(isCorrect(q, q.answer)).toBe(true)
     expect(pointsFor(q, true)).toBe(30)
     expect(pointsFor(q, false)).toBe(0)
+  })
+
+  it('ヒントを使って正解すると半分（5の倍数に切り捨て）', () => {
+    const q1 = QUESTIONS.find((x) => x.difficulty === 1)!
+    const q3 = QUESTIONS.find((x) => x.difficulty === 3)!
+    expect(pointsFor(q1, true, true)).toBe(5)
+    expect(pointsFor(q3, true, true)).toBe(15)
+    expect(pointsFor(q3, false, true)).toBe(0)
+  })
+
+  it('ヒントで消すのは、まちがいの選択肢', () => {
+    for (const q of QUESTIONS) {
+      for (const r of [0, 0.5, 0.99]) {
+        const removed = hintRemove(q, () => r)
+        expect(removed).not.toBe(q.answer)
+        expect(removed).toBeGreaterThanOrEqual(0)
+        expect(removed).toBeLessThan(q.choices.length)
+      }
+    }
   })
 })

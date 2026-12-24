@@ -5,8 +5,10 @@ import {
   forestPlants,
   getForestStage,
   plantCount,
+  comboBonus,
   pointsToNextStage,
   seasonFor,
+  secretVisitors,
 } from "./game";
 
 describe("addPoints", () => {
@@ -39,7 +41,7 @@ describe("getForestStage", () => {
   });
 
   it("育つほど動物が増える", () => {
-    expect(getForestStage(0).animals).toBe("");
+    expect(getForestStage(0).animals).toEqual([]);
     expect(getForestStage(250).animals.length).toBeGreaterThan(getForestStage(180).animals.length);
   });
 });
@@ -72,5 +74,25 @@ describe("季節と植物", () => {
     const plants = forestPlants(50, "秋");
     expect(plants.slice(-2)).toEqual(["🌱", "🌱"]);
     expect(plants[0]).not.toBe("🌱");
+  });
+});
+
+describe("コンボ", () => {
+  it("2問れんぞくから +5、4問以上は +15 で止まる", () => {
+    expect([0, 1, 2, 3, 4, 10].map(comboBonus)).toEqual([0, 0, 5, 10, 15, 15]);
+  });
+});
+
+describe("ひみつの動物", () => {
+  it("5れんぞくでキツネ、全問正解でクマ（復習ではカエル）", () => {
+    expect(secretVisitors({ kind: "play", total: 10, correct: 6, maxCombo: 4 })).toEqual([]);
+    expect(secretVisitors({ kind: "play", total: 10, correct: 7, maxCombo: 5 })).toEqual(["🦊"]);
+    expect(secretVisitors({ kind: "play", total: 10, correct: 10, maxCombo: 10 })).toEqual(["🦊", "🐻"]);
+    expect(secretVisitors({ kind: "review", total: 6, correct: 6, maxCombo: 6 })).toEqual(["🦊", "🐸"]);
+    expect(secretVisitors({ kind: "play", total: 0, correct: 0, maxCombo: 0 })).toEqual([]);
+  });
+
+  it("動物の絵文字は1ぴきずつ分かれている（🐿️ が2つに割れない）", () => {
+    expect(getForestStage(250).animals).toHaveLength(7);
   });
 });

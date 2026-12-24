@@ -7,7 +7,7 @@ export type ForestStage = {
   level: number; // 段階の番号（0から）
   name: string; // 段階の名前
   minPoints: number; // この段階になるのに必要なポイント
-  animals: string; // この段階でやってくる動物（絵文字。いなければ空）
+  animals: string[]; // この段階でやってくる動物（絵文字。いなければ空）
   description: string; // 画面に出す説明
 };
 
@@ -16,22 +16,22 @@ const FIRST_STAGE: ForestStage = {
   level: 0,
   name: "はだかの土地",
   minPoints: 0,
-  animals: "",
+  animals: [],
   description: "これから森が育つ土地。正解すると芽が出るよ。",
 };
 
 /**
  * 成長段階の一覧（minPoints の小さい順に並べること）
- * 正解で「難易度×10pt」入る。ひとりで遊ぶと1回で 150pt 前後、親子だと 250pt 前後になる。
+ * 正解で「難易度×10pt」、れんぞく正解でコンボのボーナスが入る。ひとりで遊ぶと1回で 150〜200pt、親子だと 250pt 前後になる。
  * 1回で「動物の森」くらいまで、親子や復習をすると「大きな森」まで育つ境目にしている。
  */
 export const FOREST_STAGES: readonly ForestStage[] = [
   FIRST_STAGE,
-  { level: 1, name: "芽が出た", minPoints: 30, animals: "", description: "小さな芽が顔を出した。" },
-  { level: 2, name: "若い木の林", minPoints: 70, animals: "🐛", description: "若い木が育って、虫がやってきた。" },
-  { level: 3, name: "花がさく林", minPoints: 120, animals: "🐛🦋🐝", description: "花がさいて、チョウやハチが集まってきた。" },
-  { level: 4, name: "動物の森", minPoints: 180, animals: "🐛🦋🐝🐿️🐦", description: "リスや小鳥がすみはじめた。" },
-  { level: 5, name: "大きな森", minPoints: 250, animals: "🐛🦋🐝🐿️🐦🦌🦉", description: "シカやフクロウもくらす、ゆたかな森になった！" },
+  { level: 1, name: "芽が出た", minPoints: 30, animals: [], description: "小さな芽が顔を出した。" },
+  { level: 2, name: "若い木の林", minPoints: 70, animals: ["🐛"], description: "若い木が育って、虫がやってきた。" },
+  { level: 3, name: "花がさく林", minPoints: 120, animals: ["🐛", "🦋", "🐝"], description: "花がさいて、チョウやハチが集まってきた。" },
+  { level: 4, name: "動物の森", minPoints: 180, animals: ["🐛", "🦋", "🐝", "🐿️", "🐦"], description: "リスや小鳥がすみはじめた。" },
+  { level: 5, name: "大きな森", minPoints: 250, animals: ["🐛", "🦋", "🐝", "🐿️", "🐦", "🦌", "🦉"], description: "シカやフクロウもくらす、ゆたかな森になった！" },
 ];
 
 /**
@@ -111,4 +111,38 @@ export function forestPlants(points: number, season: Season): string[] {
     plants.push(list[i % list.length] ?? "🌳");
   }
   return plants;
+}
+
+// ---- コンボ（れんぞく正解） ----
+
+/**
+ * れんぞく正解のボーナス。combo は「この問題をふくめて何問れんぞくで正解したか」。
+ * 2問れんぞくで +5、3問で +10、4問以上は +15（それ以上は増えない）。
+ */
+export const MAX_COMBO_BONUS = 15;
+
+export function comboBonus(combo: number): number {
+  if (combo < 2) return 0;
+  return Math.min((combo - 1) * 5, MAX_COMBO_BONUS);
+}
+
+// ---- ひみつの動物 ----
+// 特別な条件をクリアすると、その回の森にだけ遊びに来る。図鑑にも登録される。
+
+export type RoundStats = {
+  kind: "play" | "review"; // ふつうのプレイか、復習か
+  total: number; // 問題数
+  correct: number; // 正解数
+  maxCombo: number; // いちばん長いれんぞく正解
+};
+
+export const COMBO_VISITOR_COMBO = 5;
+
+export function secretVisitors(stats: RoundStats): string[] {
+  const visitors: string[] = [];
+  if (stats.maxCombo >= COMBO_VISITOR_COMBO) visitors.push("🦊");
+  if (stats.total > 0 && stats.correct === stats.total) {
+    visitors.push(stats.kind === "review" ? "🐸" : "🐻");
+  }
+  return visitors;
 }

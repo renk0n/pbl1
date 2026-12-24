@@ -10,7 +10,7 @@ type Props = {
   onFinish: (records: AnswerRecord[]) => void
 }
 
-// 事前テスト・事後テスト・1週間後テスト。正解は表示せず、順番に答えるだけ。
+// はじめ・さいごの「うでだめし」（同じ6問）。正解は表示せず、順番に答えるだけ。
 // 「Bが正解だった」と場所で覚えてしまわないように、選択肢の並びは毎回シャッフルする。
 export function TestScreen({ title, lead, questions, onFinish }: Props) {
   const [index, setIndex] = useState(0)

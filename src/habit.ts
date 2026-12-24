@@ -1,5 +1,5 @@
 // 「今日からやること」を続けるしくみ。
-// ふり返りで行動を1つ決め、次に遊ぶときに「できた？」と聞く。できたらボーナスで街が育った状態から始まる。
+// ふり返りで行動を1つ決め、次に遊ぶときに「できた？」と聞く。できたらボーナスで森が育った状態から始まる。
 
 export type Habit = {
   action: string // 決めた行動
@@ -32,7 +32,7 @@ export function dateString(now: Date = new Date()): string {
 }
 
 // 「できた？」と聞くのは、まだ答えておらず、決めた日の翌日以降のとき。
-// 同じ日に聞かないのは、体験会で同じ端末を次の人が使うときに前の人の行動を聞かないため。
+// 同じ日に聞かないのは、決めたその日にすぐ「できた」と答えてボーナスをもらえないようにするため。
 export function canCheck(habit: Habit | null, today: string): boolean {
   return habit !== null && !habit.checked && habit.date !== today
 }

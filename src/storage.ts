@@ -1,45 +1,33 @@
-// ブラウザ（localStorage）への保存。
-// 体験会の結果：同じ端末で何人か遊んでもらい、最後にまとめてCSVでコピーできる。
-// 今日からやること：次に遊ぶときに「できた？」と聞くために保存する。
-// 学習の記録：まちがえた問題・当日の点数・復習した回数を、参加番号ごとに保存する。
+// ブラウザ（localStorage）への保存。保存はその端末の中だけで、名前などの個人情報は保存しない。
+// ・今日からやること：次に遊ぶときに「できた？」と聞くために保存する
+// ・これまでの記録：まちがえた問題、遊んだ回数、図鑑、バッジなど（rewards.ts の Progress）
+// ・効果音のオン／オフ
 import type { Habit } from './habit.ts'
-import type { LearnerRecord } from './retry.ts'
+import { newProgress, type Progress } from './rewards.ts'
 
-const RESULTS_KEY = 'eco-town-results'
 const HABIT_KEY = 'eco-town-habit'
-const LEARNERS_KEY = 'eco-forest-learners'
-const DELAYED_KEY = 'eco-forest-delayed'
+const PROGRESS_KEY = 'eco-forest-progress'
+const OLD_LEARNERS_KEY = 'eco-forest-learners' // 以前の版の記録（まちがえた問題と遊んだ回数だけ引きつぐ）
+const SOUND_KEY = 'eco-forest-sound'
 
-function loadStrings(key: string): string[] {
+function readJson(key: string): unknown {
   try {
     const raw = localStorage.getItem(key)
-    const parsed: unknown = raw ? JSON.parse(raw) : []
-    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : []
+    return raw ? (JSON.parse(raw) as unknown) : null
   } catch {
-    return []
+    return null
   }
 }
 
-export function loadResults(): string[] {
-  return loadStrings(RESULTS_KEY)
-}
-
-export function saveResult(row: string): void {
+function writeJson(key: string, value: unknown): void {
   try {
-    localStorage.setItem(RESULTS_KEY, JSON.stringify([...loadResults(), row]))
+    localStorage.setItem(key, JSON.stringify(value))
   } catch {
     // 保存できない環境（プライベートモードなど）では何もしない
   }
 }
 
-export function clearResults(): void {
-  try {
-    localStorage.removeItem(RESULTS_KEY)
-    localStorage.removeItem(DELAYED_KEY)
-  } catch {
-    // 何もしない
-  }
-}
+// ---- 今日からやること ----
 
 function isHabit(x: unknown): x is Habit {
   if (typeof x !== 'object' || x === null) return false
@@ -53,75 +41,60 @@ function isHabit(x: unknown): x is Habit {
 }
 
 export function loadHabit(): Habit | null {
-  try {
-    const raw = localStorage.getItem(HABIT_KEY)
-    const parsed: unknown = raw ? JSON.parse(raw) : null
-    return isHabit(parsed) ? parsed : null
-  } catch {
-    return null
-  }
+  const parsed = readJson(HABIT_KEY)
+  return isHabit(parsed) ? parsed : null
 }
 
 export function saveHabit(habit: Habit): void {
-  try {
-    localStorage.setItem(HABIT_KEY, JSON.stringify(habit))
-  } catch {
-    // 何もしない
-  }
+  writeJson(HABIT_KEY, habit)
 }
 
-// ---- 1週間後テストの結果 ----
+// ---- これまでの記録 ----
 
-export function loadDelayedResults(): string[] {
-  return loadStrings(DELAYED_KEY)
-}
+const numbers = (x: unknown): number[] => (Array.isArray(x) ? x.filter((n): n is number => typeof n === 'number') : [])
+const strings = (x: unknown): string[] => (Array.isArray(x) ? x.filter((n): n is string => typeof n === 'string') : [])
+const num = (x: unknown): number => (typeof x === 'number' && Number.isFinite(x) ? x : 0)
 
-export function saveDelayedResult(row: string): void {
-  try {
-    localStorage.setItem(DELAYED_KEY, JSON.stringify([...loadDelayedResults(), row]))
-  } catch {
-    // 何もしない
-  }
-}
-
-// ---- 学習の記録（参加番号ごと） ----
-
-function isLearner(x: unknown): x is LearnerRecord {
-  if (typeof x !== 'object' || x === null) return false
+/** 保存されていた値を、足りない項目をおぎなって Progress の形にする */
+export function toProgress(x: unknown): Progress {
+  const base = newProgress()
+  if (typeof x !== 'object' || x === null) return base
   const r = x as Record<string, unknown>
-  return (
-    Array.isArray(r.mistakes) &&
-    r.mistakes.every((n) => typeof n === 'number') &&
-    typeof r.firstDate === 'string' &&
-    (r.firstScore === null || typeof r.firstScore === 'number') &&
-    typeof r.reviewCount === 'number' &&
-    typeof r.playCount === 'number'
-  )
-}
-
-function loadLearners(): Record<string, LearnerRecord> {
-  try {
-    const raw = localStorage.getItem(LEARNERS_KEY)
-    const parsed: unknown = raw ? JSON.parse(raw) : {}
-    if (typeof parsed !== 'object' || parsed === null) return {}
-    const result: Record<string, LearnerRecord> = {}
-    for (const [key, value] of Object.entries(parsed)) {
-      if (isLearner(value)) result[key] = value
-    }
-    return result
-  } catch {
-    return {}
+  return {
+    mistakes: numbers(r.mistakes),
+    playCount: num(r.playCount),
+    reviewCount: num(r.reviewCount),
+    familyCount: num(r.familyCount),
+    totalPoints: num(r.totalPoints),
+    bestPoints: num(r.bestPoints),
+    bestCombo: num(r.bestCombo),
+    habitDone: num(r.habitDone),
+    found: strings(r.found),
+    badges: strings(r.badges),
   }
 }
 
-export function loadLearner(key: string): LearnerRecord | null {
-  return loadLearners()[key] ?? null
+export function loadProgress(): Progress {
+  const saved = readJson(PROGRESS_KEY)
+  if (saved !== null) return toProgress(saved)
+  // 以前の版で遊んでいたら、この端末の記録を引きつぐ
+  const old = readJson(OLD_LEARNERS_KEY)
+  if (typeof old === 'object' && old !== null && 'device' in old) {
+    return toProgress((old as Record<string, unknown>).device)
+  }
+  return newProgress()
 }
 
-export function saveLearner(key: string, record: LearnerRecord): void {
-  try {
-    localStorage.setItem(LEARNERS_KEY, JSON.stringify({ ...loadLearners(), [key]: record }))
-  } catch {
-    // 何もしない
-  }
+export function saveProgress(progress: Progress): void {
+  writeJson(PROGRESS_KEY, progress)
+}
+
+// ---- 効果音 ----
+
+export function loadSoundOn(): boolean {
+  return readJson(SOUND_KEY) !== false
+}
+
+export function saveSoundOn(on: boolean): void {
+  writeJson(SOUND_KEY, on)
 }
