@@ -1,5 +1,5 @@
 import { Icon, type IconName } from './components/Icons.tsx'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { QUESTIONS } from './data/questions.ts'
 import { secretVisitors, seasonFor, type RoundStats, type Season } from './game.ts'
 import { canCheck, chooseAction, dateString, reportHabit, DONE_BONUS, type Habit } from './habit.ts'
@@ -7,7 +7,7 @@ import { SOLO_SIZE, getTestQuestions, pickRound, type RoundItem } from './quiz.t
 import { pickReviewRound, updateMistakes } from './retry.ts'
 import { awardBadges, finishRound, type Badge, type Progress } from './rewards.ts'
 import { countCorrect, type AnswerRecord, type LastAction } from './review.ts'
-import { play, setSoundEnabled } from './sound.ts'
+import { play, setBgmSeason, setSoundEnabled } from './sound.ts'
 import { loadHabit, loadProgress, loadSoundOn, saveHabit, saveProgress, saveSoundOn } from './storage.ts'
 import { Forest } from './components/Forest.tsx'
 import { QuizScreen, type QuizSummary } from './components/QuizScreen.tsx'
@@ -47,6 +47,9 @@ export default function App() {
   const [retryIds, setRetryIds] = useState<number[]>([])
   const [newFinds, setNewFinds] = useState<string[]>([])
   const [newBadges, setNewBadges] = useState<Badge[]>([])
+  // BGM を森の季節の曲にする
+  useEffect(() => setBgmSeason(season), [season])
+
   const [soundOn, setSoundOn] = useState(() => {
     const on = loadSoundOn()
     setSoundEnabled(on)
