@@ -153,6 +153,14 @@ export default function App() {
     setPhase('title')
   }
 
+  // 問題のとちゅうでやめる（その回のポイントは森にのこらない）
+  const [askQuit, setAskQuit] = useState(false)
+  const playing = phase === 'pretest' || phase === 'quiz' || phase === 'review' || phase === 'posttest'
+  function quit() {
+    setAskQuit(false)
+    backToTitle()
+  }
+
   function openZukan(from: Phase) {
     setZukanBack(from)
     setPhase('zukan')
@@ -183,6 +191,11 @@ export default function App() {
         ))}
       </div>
       <header className="header">
+        {playing && (
+          <button className="quit-button" onClick={() => setAskQuit(true)} aria-label="やめる">
+            <Icon name="home" />
+          </button>
+        )}
         <h1 aria-label="エコの森クイズ">
           <Icon name="tree" className="logo-leaf" />
           {[...'エコの森クイズ'].map((c, i) => (
@@ -195,6 +208,23 @@ export default function App() {
           <Icon name={soundOn ? 'sound-on' : 'sound-off'} />
         </button>
       </header>
+
+      {askQuit && (
+        <div className="overlay" role="dialog" aria-modal="true" aria-label="やめる？">
+          <div className="overlay-card quit-card">
+            <p className="quit-title">やめる？</p>
+            <p className="quit-note">ここまでのポイントは のこらないよ</p>
+            <div className="quit-row">
+              <button className="secondary" onClick={() => setAskQuit(false)}>
+                つづける
+              </button>
+              <button className="primary quit-yes" onClick={quit}>
+                やめる
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {phase === 'title' && (
         <section className="card title-card">

@@ -234,7 +234,17 @@ function Speaker({ on }: { on: boolean }) {
   )
 }
 
+function Home() {
+  return (
+    <svg viewBox="0 0 100 100">
+      <path d="M50 10 L92 48 H80 V88 H20 V48 H8 Z" fill="#18352a" />
+      <rect x="42" y="60" width="16" height="28" rx="3" fill="#ffe14d" />
+    </svg>
+  )
+}
+
 export type IconName =
+  | 'home'
   | 'sound-on'
   | 'sound-off'
   | 'trophy'
@@ -264,6 +274,8 @@ export type IconName =
 export function Icon({ name, className = '' }: { name: IconName; className?: string }) {
   const art = (() => {
     switch (name) {
+      case 'home':
+        return <Home />
       case 'sound-on':
         return <Speaker on />
       case 'sound-off':
