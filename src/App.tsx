@@ -1,3 +1,4 @@
+import { Icon, type IconName } from './components/Icons.tsx'
 import { useState } from 'react'
 import { QUESTIONS } from './data/questions.ts'
 import { secretVisitors, seasonFor, type RoundStats, type Season } from './game.ts'
@@ -27,7 +28,7 @@ type Phase =
 type Kind = RoundStats['kind']
 
 // 背景をにぎやかにする飾り
-const BG_DECOR = ['🍃', '⭐', '🌸', '✨', '🦋', '🍀', '🌿', '💚', '🐞', '✨', '🍃', '⭐', '🌼', '🫧']
+const BG_DECOR: IconName[] = ['leaf', 'star', 'petal', 'sparkle', 'butterfly', 'clover', 'leaf', 'heart', 'ladybug', 'sparkle', 'leaf', 'star', 'petal', 'bubble']
 const LOGO_COLORS = ['#ffe14d', '#ffffff', '#ff9ec7', '#b8ff6b', '#7fe3ff', '#ffb347', '#ffffff']
 const TICKER = '🌳 森をそだてよう！　🔥 れんぞく正解でボーナス！　🦊 ひみつの動物をさがせ！　🏅 バッジをあつめよう！　💡 ヒントは2回まで！　'
 
@@ -171,12 +172,12 @@ export default function App() {
             key={i}
             style={{
               left: `${(i * 37) % 100}%`,
-              fontSize: `${18 + ((i * 7) % 4) * 8}px`,
+              width: `${18 + ((i * 7) % 4) * 8}px`,
               animationDuration: `${11 + (i % 5) * 3}s`,
               animationDelay: `${-i * 1.9}s`,
             }}
           >
-            {l}
+            <Icon name={l} />
           </span>
         ))}
       </div>
@@ -189,9 +190,7 @@ export default function App() {
       </div>
       <header className="header">
         <h1 aria-label="エコの森クイズ">
-          <span className="logo-leaf" aria-hidden="true">
-            🌳
-          </span>
+          <Icon name="tree" className="logo-leaf" />
           {[...'エコの森クイズ'].map((c, i) => (
             <span key={i} className="logo-char" style={{ color: LOGO_COLORS[i % LOGO_COLORS.length], animationDelay: `${i * 0.12}s` }} aria-hidden="true">
               {c}
@@ -219,26 +218,26 @@ export default function App() {
           </div>
           <div className="chip-row">
             <div>
-              <p className="chip-num">🏆 {progress.bestPoints}</p>
+              <p className="chip-num"><Icon name="trophy" /> {progress.bestPoints}</p>
               <p className="chip-label">さいこう</p>
             </div>
             <div>
-              <p className="chip-num">📖 {progress.found.length}</p>
+              <p className="chip-num"><Icon name="book" /> {progress.found.length}</p>
               <p className="chip-label">ずかん</p>
             </div>
             <div>
-              <p className="chip-num">🏅 {progress.badges.length}</p>
+              <p className="chip-num"><Icon name="medal" /> {progress.badges.length}</p>
               <p className="chip-label">バッジ</p>
             </div>
           </div>
           <div className="menu-row">
             <button className="secondary menu-button" onClick={startRetry} disabled={progress.mistakes.length === 0}>
-              <span className="menu-icon">💪</span>
+              <Icon name="retry" className="menu-icon" />
               リベンジ
               {progress.mistakes.length > 0 && <span className="count-badge">{progress.mistakes.length}</span>}
             </button>
             <button className="secondary menu-button" onClick={() => openZukan('title')}>
-              <span className="menu-icon">📖</span>
+              <Icon name="book" className="menu-icon" />
               ずかん
             </button>
           </div>

@@ -1,3 +1,4 @@
+import { BADGE_ICON, Icon } from './Icons.tsx'
 import { ZukanArt } from './ZukanArt.tsx'
 import type { Badge } from '../rewards.ts'
 import { ZUKAN } from '../rewards.ts'
@@ -111,7 +112,7 @@ export function ResultScreen({
           )}
           {newBadges.map((b) => (
             <p key={b.id} className="reward-badge">
-              <span className="badge-icon">{b.icon}</span>「{b.name}」ゲット！
+              <Icon name={BADGE_ICON[b.id] ?? 'star'} className="badge-icon" />「{b.name}」ゲット！
             </p>
           ))}
         </div>

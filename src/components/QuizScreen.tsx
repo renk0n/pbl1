@@ -1,3 +1,4 @@
+import { Icon } from './Icons.tsx'
 import { useMemo, useState } from 'react'
 import { findTerms } from '../data/glossary.ts'
 import { CATEGORY_LABELS, type Category } from '../data/questions.ts'
@@ -180,9 +181,7 @@ export function QuizScreen({ items, initialPoints, season, retryIds, onFinish }:
             )}
           </p>
           <p className="mascot">
-            <span className="mascot-face" aria-hidden="true">
-              🦉
-            </span>
+            <Icon name="owl" className="mascot-face" />
             <span className="mascot-talk">
               {feedback.correct ? PRAISE[index % PRAISE.length] : CHEER[index % CHEER.length]}
             </span>

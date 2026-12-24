@@ -1,3 +1,4 @@
+import { BADGE_ICON, Icon } from './Icons.tsx'
 import { ZukanArt } from './ZukanArt.tsx'
 import { BADGES, ZUKAN, type Progress, type ZukanKind } from '../rewards.ts'
 
@@ -39,7 +40,7 @@ export function ZukanScreen({ progress, onBack }: Props) {
           const got = progress.badges.includes(b.id)
           return (
             <div key={b.id} className={`badge-cell ${got ? 'is-got' : ''}`}>
-              <span className="badge-icon">{got ? b.icon : '🔒'}</span>
+              <Icon name={got ? (BADGE_ICON[b.id] ?? 'star') : 'lock'} className="badge-icon" />
               <span className="badge-name">{b.name}</span>
               <span className="zukan-hint">{b.how}</span>
             </div>
