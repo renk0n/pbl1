@@ -379,3 +379,23 @@ body {
 .tree .sprout { animation: tree-pop 1s cubic-bezier(.3,1.6,.5,1); }
 @keyframes tree-pop { 0% { transform: scale(.1, 0); } 60% { transform: scale(1.05, 1.15); } 100% { transform: scale(1); } }
 .tree-line { position: absolute; left: 0; width: 100%; bottom: 44%; height: 16%; }
+
+/* ===== 森の動物・雲・舞うもの（自前の絵） ===== */
+.walker, .flyer, .falling { display: block; line-height: 0; }
+.walker svg, .flyer svg, .falling svg { display: block; width: 100%; height: auto; overflow: visible; }
+.walker svg { filter: drop-shadow(0 .5cqw 0 rgba(24,53,42,.22)); }
+.walker > svg { animation: hop 0.9s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes hop { 0%, 100% { transform: translateY(0) scale(1, 1); } 40% { transform: translateY(-1.2cqw) scale(.97, 1.04); } 60% { transform: translateY(0) scale(1.04, .96); } }
+.flyer .wing { transform-box: fill-box; animation: flap .25s ease-in-out infinite alternate; }
+.flyer .wing-l { transform-origin: 100% 50%; }
+.flyer .wing-r { transform-origin: 0% 50%; }
+@keyframes flap { from { transform: scaleX(1); } to { transform: scaleX(.45); } }
+.cloud { width: 16cqw; height: auto; font-size: 0; }
+.cloud-2 { width: 11cqw; }
+.falling { width: 3cqw; }
+.scene-winter .falling svg { filter: drop-shadow(0 0 .4cqw rgba(80,110,140,.6)); }
+@media (prefers-reduced-motion: reduce) { .walker > svg, .flyer .wing { animation: none; } }
+.zukan-art { display: inline-block; width: 46px; height: 46px; vertical-align: middle; }
+.zukan-art svg { display: block; width: 100%; height: 100%; overflow: visible; filter: none; }
+.reward-item .zukan-art { width: 30px; height: 30px; }
+.reward-item { display: inline-flex; align-items: center; gap: 4px; }

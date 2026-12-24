@@ -1,3 +1,4 @@
+import { ZukanArt } from './ZukanArt.tsx'
 import { BADGES, ZUKAN, type Progress, type ZukanKind } from '../rewards.ts'
 
 type Props = { progress: Progress; onBack: () => void }
@@ -20,7 +21,7 @@ export function ZukanScreen({ progress, onBack }: Props) {
               const found = progress.found.includes(z.emoji)
               return (
                 <div key={z.emoji} className={`zukan-cell ${found ? 'is-found' : ''}`}>
-                  <span className="zukan-emoji">{found ? z.emoji : '？'}</span>
+                  <span className="zukan-emoji">{found ? <ZukanArt emoji={z.emoji} /> : '？'}</span>
                   <span className="zukan-name">{found ? z.name : '？？？'}</span>
                   {!found && <span className="zukan-hint">{z.hint}</span>}
                 </div>
@@ -61,3 +62,4 @@ export function ZukanScreen({ progress, onBack }: Props) {
     </section>
   )
 }
+

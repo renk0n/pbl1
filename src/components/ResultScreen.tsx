@@ -1,3 +1,4 @@
+import { ZukanArt } from './ZukanArt.tsx'
 import type { Badge } from '../rewards.ts'
 import { ZUKAN } from '../rewards.ts'
 import { compareTests, starsFor, type AnswerRecord } from '../review.ts'
@@ -103,7 +104,7 @@ export function ResultScreen({
               📖 
               {newFinds.map((f) => (
                 <span key={f} className="reward-item">
-                  {f} {ZUKAN.find((z) => z.emoji === f)?.name}
+                  <ZukanArt emoji={f} /> {ZUKAN.find((z) => z.emoji === f)?.name}
                 </span>
               ))}
             </p>

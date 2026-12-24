@@ -1,3 +1,4 @@
+import { CREATURE_SIZE, Cloud, CreatureArt, Falling } from './CreatureArt.tsx'
 import { PlantArt, TreeLine, plantKind } from './TreeArt.tsx'
 import { FOREST_STAGES, PLANT_SLOTS, forestPlants, getForestStage, plantGrowth, pointsToNextStage, type Season } from '../game.ts'
 
@@ -8,9 +9,6 @@ type Props = {
 }
 
 const SEASON_CLASS: Record<Season, string> = { 春: 'spring', 夏: 'summer', 秋: 'autumn', 冬: 'winter' }
-// 季節ごとに空から舞うもの（夏はなし）
-const FALLING: Record<Season, string> = { 春: '🌸', 夏: '', 秋: '🍂', 冬: '❄️' }
-
 // 空を飛ぶ動物（ほかは地面を歩く）
 const FLYERS = ['🦋', '🐝', '🐦', '🦉']
 
@@ -47,7 +45,6 @@ export function Forest({ points, season, visitors = [] }: Props) {
   const flyers = animals.filter((a) => FLYERS.includes(a))
   const nextStage = FOREST_STAGES[stage.level + 1]
   const progress = nextStage ? ((points - stage.minPoints) / (nextStage.minPoints - stage.minPoints)) * 100 : 100
-  const falling = FALLING[season]
 
   return (
     <div className="forest">
@@ -57,8 +54,8 @@ export function Forest({ points, season, visitors = [] }: Props) {
         aria-label={`森の絵：${stage.name}。植物${plants.length}本、動物${animals.length}ひき`}
       >
         <div className="sky-sun" />
-        <span className="cloud cloud-1">☁️</span>
-        <span className="cloud cloud-2">☁️</span>
+        <Cloud className="cloud cloud-1" />
+        <Cloud className="cloud cloud-2" />
         <div className="hill hill-back" />
         <div className="hill hill-front" />
         <div className="meadow">
@@ -105,24 +102,28 @@ export function Forest({ points, season, visitors = [] }: Props) {
           <span
             key={`w${a}${i}`}
             className={`walker ${visitors.includes(a) ? 'secret' : ''}`}
-            style={{ left: `${GROUND_SPOTS[i % GROUND_SPOTS.length]}%`, animationDelay: `${i * 0.8}s` }}
+            style={{ left: `${GROUND_SPOTS[i % GROUND_SPOTS.length]}%`, width: `${CREATURE_SIZE[a] ?? 8}cqw`, animationDelay: `${i * 0.8}s` }}
           >
-            {a}
+            <CreatureArt emoji={a} />
           </span>
         ))}
         {flyers.map((a, i) => {
           const [x, y] = AIR_SPOTS[i % AIR_SPOTS.length] ?? [50, 60]
           return (
-            <span key={`f${a}${i}`} className="flyer" style={{ left: `${x}%`, bottom: `${y}%`, animationDelay: `${i * 0.6}s` }}>
-              {a}
+            <span
+              key={`f${a}${i}`}
+              className={`flyer ${visitors.includes(a) ? 'secret' : ''}`}
+              style={{ left: `${x}%`, bottom: `${y}%`, width: `${CREATURE_SIZE[a] ?? 7}cqw`, animationDelay: `${i * 0.6}s` }}
+            >
+              <CreatureArt emoji={a} />
             </span>
           )
         })}
 
-        {falling !== '' &&
+        {season !== '夏' &&
           [12, 38, 63, 88].map((x, i) => (
             <span key={`p${i}`} className="falling" style={{ left: `${x}%`, animationDelay: `${i * 1.7}s` }}>
-              {falling}
+              <Falling season={season} />
             </span>
           ))}
 

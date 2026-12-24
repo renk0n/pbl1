@@ -129,7 +129,128 @@ function Sprout() {
   )
 }
 
-const FLOWER_COLOR: Record<string, string> = { '🌷': '#ff5c7a', '🌼': '#ffd23f', '🌻': '#ffb300', '🍄': '#e74c3c' }
+
+// 花や草：それぞれ別の絵にする（図鑑でも見分けられるように）
+function Tulips() {
+  const cols = ['#ff5c7a', '#ffd23f', '#ff8a3d']
+  return (
+    <svg viewBox="0 0 100 100" className="tree-svg">
+      {[22, 50, 78].map((x, i) => (
+        <g key={x}>
+          <path d={`M${x} 100 L${x} ${44 + i * 6}`} stroke="#3f9a3a" strokeWidth="4" />
+          <ellipse cx={x - 8} cy={80} rx="5" ry="14" fill="#5cb85c" transform={`rotate(-20 ${x - 8} 80)`} />
+          <path d={`M${x - 12} ${30 + i * 6} L${x - 6} ${40 + i * 6} L${x} ${28 + i * 6} L${x + 6} ${40 + i * 6} L${x + 12} ${30 + i * 6} Q${x + 13} ${52 + i * 6} ${x} ${52 + i * 6} Q${x - 13} ${52 + i * 6} ${x - 12} ${30 + i * 6} Z`} fill={cols[i]} />
+        </g>
+      ))}
+    </svg>
+  )
+}
+
+function Sunflower() {
+  return (
+    <svg viewBox="0 0 100 130" className="tree-svg">
+      <path d="M50 130 Q46 90 50 48" stroke="#3f9a3a" strokeWidth="6" fill="none" />
+      <ellipse cx="36" cy="92" rx="14" ry="7" fill="#5cb85c" transform="rotate(-25 36 92)" />
+      <ellipse cx="64" cy="78" rx="14" ry="7" fill="#4caa4c" transform="rotate(25 64 78)" />
+      <g fill="#ffc21a">
+        {Array.from({ length: 14 }, (_, i) => (
+          <ellipse key={i} cx="50" cy="16" rx="6" ry="13" transform={`rotate(${i * (360 / 14)} 50 34)`} />
+        ))}
+      </g>
+      <circle cx="50" cy="34" r="14" fill="#7a4a1e" />
+      <circle cx="46" cy="30" r="4" fill="#9a6230" />
+    </svg>
+  )
+}
+
+function Fern() {
+  return (
+    <svg viewBox="0 0 100 80" className="tree-svg">
+      {[-40, -15, 15, 40].map((r, i) => (
+        <g key={r} transform={`rotate(${r} 50 80)`}>
+          <path d="M50 80 Q50 40 50 14" stroke="#3f8f31" strokeWidth="3" fill="none" />
+          {[24, 36, 48, 60].map((y) => (
+            <g key={y}>
+              <ellipse cx="42" cy={y} rx="8" ry="4" fill={i % 2 ? '#5cb85c' : '#4caa4c'} transform={`rotate(-25 42 ${y})`} />
+              <ellipse cx="58" cy={y} rx="8" ry="4" fill={i % 2 ? '#5cb85c' : '#4caa4c'} transform={`rotate(25 58 ${y})`} />
+            </g>
+          ))}
+        </g>
+      ))}
+    </svg>
+  )
+}
+
+function Mushrooms() {
+  return (
+    <svg viewBox="0 0 100 70" className="tree-svg">
+      {[
+        [34, 1],
+        [70, 0.72],
+      ].map(([x, k]) => (
+        <g key={x} transform={`translate(${x} 70) scale(${k}) translate(-30 -70)`}>
+          <path d="M20 70 Q18 46 24 40 L36 40 Q42 46 40 70 Z" fill="#fff4e0" />
+          <path d="M2 42 Q4 8 30 6 Q56 8 58 42 Q30 50 2 42 Z" fill="#e74c3c" />
+          <circle cx="18" cy="26" r="5" fill="#fff" />
+          <circle cx="36" cy="18" r="4" fill="#fff" />
+          <circle cx="44" cy="34" r="4" fill="#fff" />
+        </g>
+      ))}
+    </svg>
+  )
+}
+
+function Rice() {
+  return (
+    <svg viewBox="0 0 100 100" className="tree-svg">
+      {[28, 44, 58, 74].map((x, i) => (
+        <g key={x}>
+          <path d={`M${x} 100 Q${x - 2} 50 ${x + 10} 22`} stroke="#c49a3a" strokeWidth="3" fill="none" />
+          {[30, 40, 50, 60].map((y, j) => (
+            <ellipse key={y} cx={x + 8 - j * 2} cy={y - (i % 2) * 4} rx="3.5" ry="6" fill="#f0c95a" transform={`rotate(30 ${x + 8 - j * 2} ${y})`} />
+          ))}
+        </g>
+      ))}
+    </svg>
+  )
+}
+
+function Snowman() {
+  return (
+    <svg viewBox="0 0 100 110" className="tree-svg">
+      <circle cx="50" cy="80" r="28" fill="#fff" />
+      <circle cx="50" cy="38" r="20" fill="#fff" />
+      <path d="M30 80 a20 20 0 0 0 40 0" fill="#e3edf6" />
+      <rect x="36" y="10" width="28" height="12" rx="2" fill="#3a3a5a" />
+      <rect x="30" y="20" width="40" height="5" rx="2" fill="#3a3a5a" />
+      <path d="M32 54 Q50 62 68 54 L68 60 Q50 68 32 60 Z" fill="#e74c3c" />
+      <circle cx="43" cy="36" r="2.6" fill="#2b2b2b" />
+      <circle cx="57" cy="36" r="2.6" fill="#2b2b2b" />
+      <path d="M50 41 L62 44 L50 46 Z" fill="#ff8a3d" />
+      <circle cx="50" cy="74" r="2.6" fill="#2b2b2b" />
+      <circle cx="50" cy="86" r="2.6" fill="#2b2b2b" />
+    </svg>
+  )
+}
+
+function IceCrystal() {
+  return (
+    <svg viewBox="0 0 100 100" className="tree-svg">
+      <ellipse cx="50" cy="92" rx="34" ry="8" fill="#eef3f8" />
+      <g stroke="#7fc4ef" strokeWidth="5" strokeLinecap="round">
+        {[0, 60, 120].map((r) => (
+          <g key={r} transform={`rotate(${r} 50 50)`}>
+            <path d="M50 14 V86" />
+            <path d="M50 26 L40 18 M50 26 L60 18 M50 74 L40 82 M50 74 L60 82" />
+          </g>
+        ))}
+      </g>
+      <circle cx="50" cy="50" r="6" fill="#d6efff" />
+    </svg>
+  )
+}
+
+const FLOWER_COLOR: Record<string, string> = { '🌼': '#ffd23f' }
 
 export type PlantKind = 'tree' | 'bush' | 'sprout'
 
@@ -155,9 +276,20 @@ export function PlantArt({ emoji, season }: { emoji: string; season: Season }) {
       return <Pine snow />
     case '🌱':
       return <Sprout />
+    case '🌷':
+      return <Tulips />
+    case '🌻':
+      return <Sunflower />
+    case '🌿':
+      return <Fern />
+    case '🍄':
+      return <Mushrooms />
+    case '🌾':
+      return <Rice />
     case '⛄':
+      return <Snowman />
     case '❄️':
-      return <Bush leaf={{ dark: '#cfdbe6', mid: '#eef3f8', light: '#ffffff' }} />
+      return <IceCrystal />
     default:
       return <Bush leaf={LEAF[season === '秋' ? '夏' : season]} flower={FLOWER_COLOR[emoji]} />
   }
