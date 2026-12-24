@@ -30,7 +30,6 @@ type Kind = RoundStats['kind']
 // 背景をにぎやかにする飾り
 const BG_DECOR: IconName[] = ['leaf', 'star', 'petal', 'sparkle', 'butterfly', 'clover', 'leaf', 'heart', 'ladybug', 'sparkle', 'leaf', 'star', 'petal', 'bubble']
 const LOGO_COLORS = ['#ffe14d', '#ffffff', '#ff9ec7', '#b8ff6b', '#7fe3ff', '#ffb347', '#ffffff']
-const TICKER = '🌳 森をそだてよう！　🔥 れんぞく正解でボーナス！　🦊 ひみつの動物をさがせ！　🏅 バッジをあつめよう！　💡 ヒントは2回まで！　'
 
 export default function App() {
   const [phase, setPhase] = useState<Phase>('title')
@@ -81,7 +80,6 @@ export default function App() {
     setQuiz({ records: [], points: 0, maxCombo: 0 })
     setNewFinds([])
     setNewBadges([])
-    play('tap')
     return next
   }
 
@@ -181,13 +179,6 @@ export default function App() {
           </span>
         ))}
       </div>
-      <div className="ticker" aria-hidden="true">
-        <div className="ticker-track">
-          {[0, 1].map((k) => (
-            <span key={k}>{TICKER}</span>
-          ))}
-        </div>
-      </div>
       <header className="header">
         <h1 aria-label="エコの森クイズ">
           <Icon name="tree" className="logo-leaf" />
@@ -197,8 +188,8 @@ export default function App() {
             </span>
           ))}
         </h1>
-        <button className="sound-toggle" onClick={toggleSound} aria-label={soundOn ? '効果音をオフにする' : '効果音をオンにする'}>
-          {soundOn ? '🔊' : '🔇'}
+        <button className={`sound-toggle ${soundOn ? 'is-on' : ''}`} onClick={toggleSound} aria-label={soundOn ? '音をオフにする' : '音をオンにする'}>
+          <Icon name={soundOn ? 'sound-on' : 'sound-off'} />
         </button>
       </header>
 

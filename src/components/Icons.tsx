@@ -216,7 +216,27 @@ function Bubble() {
   )
 }
 
+function Speaker({ on }: { on: boolean }) {
+  return (
+    <svg viewBox="0 0 100 100">
+      <path d="M12 38 H30 L54 16 V84 L30 62 H12 Z" fill="#18352a" />
+      {on ? (
+        <g stroke="#18352a" strokeWidth="8" fill="none" strokeLinecap="round">
+          <path d="M66 36 Q74 50 66 64" />
+          <path d="M78 24 Q94 50 78 76" />
+        </g>
+      ) : (
+        <g stroke="#e0453b" strokeWidth="9" strokeLinecap="round">
+          <path d="M66 36 L90 64 M90 36 L66 64" />
+        </g>
+      )}
+    </svg>
+  )
+}
+
 export type IconName =
+  | 'sound-on'
+  | 'sound-off'
   | 'trophy'
   | 'book'
   | 'medal'
@@ -244,6 +264,10 @@ export type IconName =
 export function Icon({ name, className = '' }: { name: IconName; className?: string }) {
   const art = (() => {
     switch (name) {
+      case 'sound-on':
+        return <Speaker on />
+      case 'sound-off':
+        return <Speaker on={false} />
       case 'trophy':
         return <Trophy />
       case 'book':
