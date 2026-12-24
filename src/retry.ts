@@ -37,5 +37,5 @@ export function pickReviewRound(
     pool.filter((q) => !mistakes.includes(q.id) && q.difficulty <= 3),
     random,
   ).slice(0, Math.max(0, size - retry.length))
-  return [...retry, ...others].map((question) => ({ question, turn: null }))
+  return [...retry, ...others].map((question) => ({ question }))
 }

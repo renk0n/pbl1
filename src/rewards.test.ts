@@ -6,7 +6,6 @@ import { toProgress } from './storage.ts'
 
 const round = (r: Partial<RoundResult>): RoundResult => ({
   kind: 'play',
-  mode: 'solo',
   points: 0,
   total: 10,
   correct: 0,
@@ -66,9 +65,9 @@ describe('1回遊び終わったときの記録とバッジ', () => {
   })
 
   it('同じバッジは2回もらえない', () => {
-    const r1 = finishRound({ ...newProgress(), playCount: 1 }, round({ mode: 'family' }), '春')
-    const r2 = finishRound(r1.progress, round({ mode: 'family' }), '春')
-    expect(r1.newBadges.map((b) => b.id)).toContain('family')
+    const r1 = finishRound({ ...newProgress(), playCount: 1 }, round({}), '春')
+    const r2 = finishRound(r1.progress, round({}), '春')
+    expect(r1.newBadges.map((b) => b.id)).toContain('first')
     expect(r2.newBadges).toEqual([])
     expect(new Set(BADGES.map((b) => b.id)).size).toBe(BADGES.length)
   })

@@ -1,9 +1,8 @@
 import { useMemo, useState } from 'react'
-import { TALK_PROMPTS } from '../data/actions.ts'
 import { findTerms } from '../data/glossary.ts'
 import { CATEGORY_LABELS, type Category } from '../data/questions.ts'
 import { addPoints, comboBonus, getForestStage, type ForestStage, type Season } from '../game.ts'
-import { HINTS_PER_ROUND, difficultyLabel, hintRemove, isCorrect, pointsFor, shuffle, type RoundItem } from '../quiz.ts'
+import { CHALLENGE_DIFFICULTY, HINTS_PER_ROUND, difficultyLabel, hintRemove, isCorrect, pointsFor, shuffle, type RoundItem } from '../quiz.ts'
 import type { AnswerRecord } from '../review.ts'
 import { play } from '../sound.ts'
 import { Forest } from './Forest.tsx'
@@ -35,7 +34,6 @@ type Feedback = {
 
 // ゲーム本編：選ぶ → 理由の解説 → 森が育つ、をくり返す。
 // れんぞく正解でコンボのボーナス、ヒントでまちがいを1つ消せる。
-// 親子モードでは、こどもとおとなが交代で答え、解説のあとに「話してみよう」を出す。
 export function QuizScreen({ items, initialPoints, season, retryIds, onFinish }: Props) {
   const [index, setIndex] = useState(0)
   const [points, setPoints] = useState(initialPoints)
@@ -104,15 +102,13 @@ export function QuizScreen({ items, initialPoints, season, retryIds, onFinish }:
   return (
     <section className="card">
       <Forest points={points} season={season} />
-      {item.turn && (
-        <p className={`turn ${item.turn === 'こども' ? 'turn-child' : 'turn-adult'}`}>{item.turn}の番</p>
-      )}
       <div className="meta">
         <span className="qnum">
           {index + 1} / {items.length} 問目
         </span>
         <span className={`tag ${TAG_CLASS[question.category]}`}>{CATEGORY_LABELS[question.category]}</span>
         {isRetry && <span className="retry-tag">リベンジ問題</span>}
+        {question.difficulty >= CHALLENGE_DIFFICULTY && <span className="challenge-tag">👑 チャレンジ問題</span>}
         <span className="stars" title={`むずかしさ ${question.difficulty}`}>
           {difficultyLabel(question.difficulty)}
         </span>
@@ -184,12 +180,6 @@ export function QuizScreen({ items, initialPoints, season, retryIds, onFinish }:
             </details>
           )}
           <p className="source">出典：{question.source}</p>
-          {item.turn && (
-            <div className="talk">
-              <p className="why-label">話してみよう</p>
-              <p>{TALK_PROMPTS[question.category]}</p>
-            </div>
-          )}
           <button className="primary" onClick={next}>
             {index + 1 >= items.length ? '結果を見る' : '次の問題へ'}
           </button>

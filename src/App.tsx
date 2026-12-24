@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { QUESTIONS } from './data/questions.ts'
 import { secretVisitors, seasonFor, type RoundStats, type Season } from './game.ts'
 import { canCheck, chooseAction, dateString, reportHabit, DONE_BONUS, type Habit } from './habit.ts'
-import { FAMILY_SIZE_PER_PERSON, SOLO_SIZE, getTestQuestions, pickRound, type Mode, type RoundItem } from './quiz.ts'
+import { SOLO_SIZE, getTestQuestions, pickRound, type RoundItem } from './quiz.ts'
 import { REVIEW_SIZE, pickReviewRound, updateMistakes } from './retry.ts'
 import { awardBadges, finishRound, type Badge, type Progress } from './rewards.ts'
 import { countCorrect, type AnswerRecord, type LastAction } from './review.ts'
@@ -28,7 +28,6 @@ type Kind = RoundStats['kind']
 
 export default function App() {
   const [phase, setPhase] = useState<Phase>('title')
-  const [mode, setMode] = useState<Mode>('solo')
   const [kind, setKind] = useState<Kind>('play')
   const [items, setItems] = useState<RoundItem[]>([])
   const [preRecords, setPreRecords] = useState<AnswerRecord[]>([])
@@ -50,7 +49,6 @@ export default function App() {
   })
   const [zukanBack, setZukanBack] = useState<Phase>('title')
   const testQuestions = getTestQuestions()
-  const isFamily = mode === 'family'
 
   function updateProgress(next: Progress) {
     setProgress(next)
@@ -66,11 +64,10 @@ export default function App() {
   }
 
   // 遊び始める：遊んだ回数を1つ増やし、その回数で森の季節を決める
-  function begin(m: Mode, k: Kind): Progress {
+  function begin(k: Kind): Progress {
     const next = { ...progress, playCount: progress.playCount + 1 }
     updateProgress(next)
     setSeason(seasonFor(next.playCount))
-    setMode(m)
     setKind(k)
     setPreRecords([])
     setPostRecords([])
@@ -82,10 +79,10 @@ export default function App() {
     return next
   }
 
-  function start(m: Mode) {
-    const p = begin(m, 'play')
-    const retry = m === 'solo' ? p.mistakes : []
-    const round = pickRound(m, Math.random, QUESTIONS, retry)
+  function start() {
+    const p = begin('play')
+    const retry = p.mistakes
+    const round = pickRound(Math.random, QUESTIONS, retry)
     setItems(round)
     setRetryIds(retry.filter((id) => round.some((i) => i.question.id === id)))
     setPhase('pretest')
@@ -93,7 +90,7 @@ export default function App() {
 
   // 復習：前回まちがえた問題を中心に6問。うでだめしはなし。
   function startRetry() {
-    const p = begin('solo', 'review')
+    const p = begin('review')
     setItems(pickReviewRound(p.mistakes))
     setRetryIds(p.mistakes)
     setPhase('quiz')
@@ -107,7 +104,6 @@ export default function App() {
       withMistakes,
       {
         kind,
-        mode,
         points: summary.points,
         total: summary.records.length,
         correct: countCorrect(summary.records),
@@ -177,12 +173,8 @@ export default function App() {
       {phase === 'title' && (
         <section className="card">
           <HabitCard habit={habit} lastAction={lastAction} onAnswer={answerHabit} />
-          {progress.bestPoints > 0 && (
-            <>
-              <p className="why-label">あなたのさいこう記録の森</p>
-              <Forest points={progress.bestPoints} season={season} />
-            </>
-          )}
+          <Forest points={progress.bestPoints} season={season} />
+          {progress.bestPoints > 0 && <p className="hint">これまでのさいこう記録の森です。</p>}
           <p className="lead">
             気候変動のクイズに答えて、環境ポイントで森を育てよう！正解するたびに木や花が増え、森が育つと動物がやってきます。れんぞくで正解するとボーナス、遊ぶたびに季節も変わります。
           </p>
@@ -192,16 +184,10 @@ export default function App() {
             <li>ふり返りと「今日からやること」えらび</li>
             <li>さいごのうでだめし（同じ6問）で、ちしきの育ちをチェック</li>
           </ol>
-          <div className="modes">
-            <button className="mode" onClick={() => start('solo')}>
-              <span className="mode-name">ひとりで遊ぶ</span>
-              <span className="mode-desc">クイズ{SOLO_SIZE}問・約10分</span>
-            </button>
-            <button className="mode" onClick={() => start('family')}>
-              <span className="mode-name">親子で遊ぶ</span>
-              <span className="mode-desc">こどもとおとなで交代して{FAMILY_SIZE_PER_PERSON * 2}問・約15分</span>
-            </button>
-          </div>
+          <button className="mode start-button" onClick={start}>
+            <span className="mode-name">▶ あそぶ</span>
+            <span className="mode-desc">クイズ{SOLO_SIZE}問・約10分</span>
+          </button>
           <div className="action">
             <p className="why-label">リベンジ（復習）</p>
             {progress.mistakes.length > 0 ? (
@@ -228,11 +214,7 @@ export default function App() {
         <TestScreen
           key="pretest"
           title="はじめのうでだめし"
-          lead={
-            isFamily
-              ? 'まずはこどもが今の知識で答えてね（おとなはヒントを出さないでね）。正解はクイズの中で分かるよ。'
-              : 'まずは今の知識で答えてみよう。正解はクイズの中で分かるよ。'
-          }
+          lead="まずは今の知識で答えてみよう。正解はクイズの中で分かるよ。"
           questions={testQuestions}
           onFinish={(r) => {
             setPreRecords(r)
@@ -268,11 +250,7 @@ export default function App() {
         <TestScreen
           key="posttest"
           title="さいごのうでだめし"
-          lead={
-            isFamily
-              ? 'はじめと同じ問題だよ。もう一度、こどもが答えてね。どれだけ育ったかな？'
-              : 'はじめと同じ問題だよ。どれだけ育ったかな？'
-          }
+          lead="はじめと同じ問題だよ。どれだけ育ったかな？"
           questions={testQuestions}
           onFinish={(r) => {
             setPostRecords(r)

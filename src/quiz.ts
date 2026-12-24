@@ -25,25 +25,18 @@ export function getTestQuestions(pool: Question[] = QUESTIONS): Question[] {
   return TEST_QUESTION_IDS.map((id) => findQuestion(id, pool))
 }
 
-// 遊び方。ひとりで（10問）か、親子で交代しながら（12問）。
-export type Mode = 'solo' | 'family'
-export const MODE_LABELS: Record<Mode, string> = { solo: 'ひとりで', family: '親子で' }
-
-// 親子モードで、その問題に答える人。ひとりモードでは null。
-export type Turn = 'こども' | 'おとな'
-
-export type RoundItem = { question: Question; turn: Turn | null }
+export type RoundItem = { question: Question }
 
 export const SOLO_SIZE = 10
-export const FAMILY_SIZE_PER_PERSON = 6
 
 const byDifficulty = (a: Question, b: Question) => a.difficulty - b.difficulty
 
 // 通常のプレイに混ぜる「前回まちがえた問題」の最大数（retry.ts を参照）
 export const RETRY_IN_ROUND = 3
 
-// ひとりモード：ミニテストの6問を必ず含め、前回まちがえた問題（最大3問）を入れ、
-// 残りは★1〜3からランダムに選ぶ。易しい順に出す。
+// 出題：うでだめしの6問を必ず含め、前回まちがえた問題（最大3問）を入れ、
+// 残りは★1〜3からランダムに選んで易しい順に出す。
+// 最後の1問は★4〜5の「チャレンジ問題」（むずかしいが、正解すると40〜50pt）。
 export function pickSoloQuestions(
   count: number = SOLO_SIZE,
   random: Random = Math.random,
@@ -57,43 +50,25 @@ export function pickSoloQuestions(
     .filter((q): q is Question => q !== undefined)
     .slice(0, RETRY_IN_ROUND)
   const used = [...tests, ...retry].map((q) => q.id)
+  const challenge = shuffle(
+    pool.filter((q) => !used.includes(q.id) && q.difficulty >= CHALLENGE_DIFFICULTY),
+    random,
+  ).slice(0, 1)
   const others = shuffle(
     pool.filter((q) => !used.includes(q.id) && q.difficulty <= 3),
     random,
   )
-  const picked = [...tests, ...retry, ...others.slice(0, Math.max(0, count - tests.length - retry.length))]
-  return picked.sort(byDifficulty)
+  const rest = Math.max(0, count - tests.length - retry.length - challenge.length)
+  const picked = [...tests, ...retry, ...others.slice(0, rest)]
+  return [...picked.sort(byDifficulty), ...challenge]
 }
 
-// 親子モード：こども→おとな→こども…と交代で答える。
-// こどもはミニテストの6問（★1〜2）、おとなは★3〜5から6問。
-export function pickFamilyQuestions(random: Random = Math.random, pool: Question[] = QUESTIONS): RoundItem[] {
-  const child = getTestQuestions(pool).sort(byDifficulty)
-  const adult = shuffle(
-    pool.filter((q) => !TEST_QUESTION_IDS.includes(q.id) && q.difficulty >= 3),
-    random,
-  )
-    .slice(0, FAMILY_SIZE_PER_PERSON)
-    .sort(byDifficulty)
-  const items: RoundItem[] = []
-  for (let i = 0; i < Math.max(child.length, adult.length); i++) {
-    const c = child[i]
-    const a = adult[i]
-    if (c) items.push({ question: c, turn: 'こども' })
-    if (a) items.push({ question: a, turn: 'おとな' })
-  }
-  return items
-}
+// これ以上むずかしい問題は「チャレンジ問題」
+export const CHALLENGE_DIFFICULTY = 4
 
-// retryIds：前回まちがえた問題。ひとりモードのときに混ぜる。
-export function pickRound(
-  mode: Mode,
-  random: Random = Math.random,
-  pool: Question[] = QUESTIONS,
-  retryIds: number[] = [],
-): RoundItem[] {
-  if (mode === 'family') return pickFamilyQuestions(random, pool)
-  return pickSoloQuestions(SOLO_SIZE, random, pool, retryIds).map((question) => ({ question, turn: null }))
+// retryIds：前回まちがえた問題。
+export function pickRound(random: Random = Math.random, pool: Question[] = QUESTIONS, retryIds: number[] = []): RoundItem[] {
+  return pickSoloQuestions(SOLO_SIZE, random, pool, retryIds).map((question) => ({ question }))
 }
 
 export function isCorrect(question: Question, choiceIndex: number): boolean {

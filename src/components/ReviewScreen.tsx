@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { DAILY_ACTIONS } from '../data/actions.ts'
 import { CATEGORY_LABELS, CATEGORY_NOTES, type Category } from '../data/questions.ts'
-import type { RoundItem, Turn } from '../quiz.ts'
+import type { RoundItem } from '../quiz.ts'
 import { categoriesWeakFirst, countCorrect, summarizeByCategory, weakestCategory, type AnswerRecord } from '../review.ts'
 import type { Season } from '../game.ts'
 import { Forest } from './Forest.tsx'
@@ -16,8 +16,6 @@ type Props = {
   onNext: (todayAction: string) => void
 }
 
-const TURNS: Turn[] = ['こども', 'おとな']
-
 // ふり返り：分類ごとの正答数、まちがえた問題の解説、「今日からやること」を1つ決める。
 export function ReviewScreen({ items, records, points, season, visitors, nextLabel, onNext }: Props) {
   const [chosen, setChosen] = useState('')
@@ -25,11 +23,7 @@ export function ReviewScreen({ items, records, points, season, visitors, nextLab
   const summary = summarizeByCategory(records, questions)
   const weak = weakestCategory(summary)
   const wrong = records.filter((r) => !r.correct)
-  const isFamily = items.some((i) => i.turn !== null)
   const [first = 'しくみ', ...rest] = categoriesWeakFirst(weak)
-
-  const recordsOf = (turn: Turn) =>
-    records.filter((r) => items.find((i) => i.question.id === r.questionId)?.turn === turn)
 
   return (
     <section className="card">
@@ -38,15 +32,6 @@ export function ReviewScreen({ items, records, points, season, visitors, nextLab
         {countCorrect(records)} / {records.length} 問正解
       </p>
       <Forest points={points} season={season} visitors={visitors} />
-      {isFamily && (
-        <div className="turn-score">
-          {TURNS.map((t) => (
-            <p key={t}>
-              {t}：{countCorrect(recordsOf(t))} / {recordsOf(t).length} 問正解
-            </p>
-          ))}
-        </div>
-      )}
       <table className="summary">
         <thead>
           <tr>

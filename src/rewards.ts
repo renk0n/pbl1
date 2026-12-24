@@ -85,7 +85,6 @@ export type Progress = {
   mistakes: number[] // まだ正解していない「まちがえた問題」の id
   playCount: number // 遊んだ回数（森の季節に使う）
   reviewCount: number // 復習した回数
-  familyCount: number // 親子で遊んだ回数
   totalPoints: number // これまでに集めたポイントの合計
   bestPoints: number // 1回でいちばん多く集めたポイント
   bestCombo: number // いちばん長いれんぞく正解
@@ -99,7 +98,6 @@ export function newProgress(): Progress {
     mistakes: [],
     playCount: 0,
     reviewCount: 0,
-    familyCount: 0,
     totalPoints: 0,
     bestPoints: 0,
     bestCombo: 0,
@@ -118,7 +116,6 @@ export type Badge = {
 }
 
 export type RoundResult = RoundStats & {
-  mode: 'solo' | 'family'
   points: number
 }
 
@@ -135,7 +132,7 @@ export const BADGES: readonly Badge[] = [
   },
   { id: 'seasons', icon: '🍁', name: '四季めぐり', how: '4回遊んで、春夏秋冬の森を見る', earned: (p) => p.playCount >= 4 },
   { id: 'review', icon: '📚', name: '復習マスター', how: '復習を3回する', earned: (p) => p.reviewCount >= 3 },
-  { id: 'family', icon: '👪', name: 'なかよし親子', how: '親子で遊ぶ', earned: (p) => p.familyCount >= 1 },
+  { id: 'zukan-half', icon: '🔍', name: '森の探検家', how: '図鑑を半分うめる', earned: (p) => p.found.length >= Math.ceil(ZUKAN.length / 2) },
   { id: 'habit', icon: '💡', name: 'エコの達人', how: '「今日からやること」が3回できる', earned: (p) => p.habitDone >= 3 },
   { id: 'points', icon: '⭐', name: 'ポイント1000', how: 'これまでのポイントの合計を1000にする', earned: (p) => p.totalPoints >= 1000 },
   { id: 'zukan', icon: '📖', name: '図鑑コンプリート', how: '図鑑をぜんぶうめる', earned: (p) => ZUKAN.every((z) => p.found.includes(z.emoji)) },
@@ -161,7 +158,6 @@ export function finishRound(
   const updated: Progress = {
     ...prev,
     reviewCount: prev.reviewCount + (round.kind === 'review' ? 1 : 0),
-    familyCount: prev.familyCount + (round.mode === 'family' ? 1 : 0),
     totalPoints: prev.totalPoints + round.points,
     bestPoints: Math.max(prev.bestPoints, round.points),
     bestCombo: Math.max(prev.bestCombo, round.maxCombo),

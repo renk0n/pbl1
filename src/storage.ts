@@ -64,7 +64,6 @@ export function toProgress(x: unknown): Progress {
     mistakes: numbers(r.mistakes),
     playCount: num(r.playCount),
     reviewCount: num(r.reviewCount),
-    familyCount: num(r.familyCount),
     totalPoints: num(r.totalPoints),
     bestPoints: num(r.bestPoints),
     bestCombo: num(r.bestCombo),

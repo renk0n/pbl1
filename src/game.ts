@@ -14,16 +14,16 @@ export type ForestStage = {
 /** 最初の段階（0 pt のとき） */
 const FIRST_STAGE: ForestStage = {
   level: 0,
-  name: "はだかの土地",
+  name: "草原",
   minPoints: 0,
   animals: [],
-  description: "これから森が育つ土地。正解すると芽が出るよ。",
+  description: "風がふきぬける草原。正解すると木の芽が出るよ。",
 };
 
 /**
  * 成長段階の一覧（minPoints の小さい順に並べること）
- * 正解で「難易度×10pt」、れんぞく正解でコンボのボーナスが入る。ひとりで遊ぶと1回で 150〜200pt、親子だと 250pt 前後になる。
- * 1回で「動物の森」くらいまで、親子や復習をすると「大きな森」まで育つ境目にしている。
+ * 正解で「難易度×10pt」、れんぞく正解でコンボのボーナスが入る。1回で 150〜250pt くらいになる。
+ * ふつうに遊ぶと「花がさく林」〜「動物の森」、全問正解やコンボが続くと「大きな森」まで育つ境目にしている。
  */
 export const FOREST_STAGES: readonly ForestStage[] = [
   FIRST_STAGE,
@@ -145,4 +145,30 @@ export function secretVisitors(stats: RoundStats): string[] {
     visitors.push(stats.kind === "review" ? "🐸" : "🐻");
   }
   return visitors;
+}
+
+// ---- 森の絵の配置 ----
+
+/** 森の絵の中で植物を植える場所。x は左からの位置（%）、depth は 0（おく）〜1（手前） */
+export type Slot = { x: number; depth: number };
+
+/**
+ * 植物を植える場所の一覧（MAX_PLANTS 個）。毎回同じ配置になるように、乱数ではなく決まった式で散らす。
+ * はじめの方は画面の中央付近、あとになるほど左右やおくに広がる。
+ */
+export const PLANT_SLOTS: readonly Slot[] = Array.from({ length: MAX_PLANTS }, (_, i) => {
+  const golden = 0.618033988749895;
+  const spread = Math.min(1, 0.35 + i / MAX_PLANTS); // だんだん広がる
+  const x = 50 + (((i * golden) % 1) - 0.5) * 92 * spread;
+  const depth = ((i * 0.37 + 0.15) % 1) * 0.85 + 0.15;
+  return { x: Math.round(x * 10) / 10, depth: Math.round(depth * 100) / 100 };
+});
+
+/**
+ * 植物の大きさ（1 が一番大きい）。早く植えた植物ほど育って大きくなる。
+ * index：何本目に植えたか（0 から）、count：今の本数
+ */
+export function plantGrowth(index: number, count: number): number {
+  const age = count - 1 - index; // 植えてから何本ぶん時間がたったか
+  return Math.min(1, 0.35 + age * 0.13);
 }

@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   MAX_PLANTS,
   addPoints,
+  PLANT_SLOTS,
   forestPlants,
   getForestStage,
+  plantGrowth,
   plantCount,
   comboBonus,
   pointsToNextStage,
@@ -23,8 +25,8 @@ describe("addPoints", () => {
 });
 
 describe("getForestStage", () => {
-  it("0 pt ははだかの土地", () => {
-    expect(getForestStage(0).name).toBe("はだかの土地");
+  it("0 pt は草原", () => {
+    expect(getForestStage(0).name).toBe("草原");
   });
 
   it("ちょうど境目の値で次の段階になる", () => {
@@ -94,5 +96,23 @@ describe("ひみつの動物", () => {
 
   it("動物の絵文字は1ぴきずつ分かれている（🐿️ が2つに割れない）", () => {
     expect(getForestStage(250).animals).toHaveLength(7);
+  });
+});
+
+describe("森の絵の配置", () => {
+  it("植える場所は最大本数ぶんあり、画面の中におさまる", () => {
+    expect(PLANT_SLOTS).toHaveLength(MAX_PLANTS);
+    for (const s of PLANT_SLOTS) {
+      expect(s.x).toBeGreaterThanOrEqual(2);
+      expect(s.x).toBeLessThanOrEqual(98);
+      expect(s.depth).toBeGreaterThan(0);
+      expect(s.depth).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it("早く植えた木ほど大きく、最後は最大の大きさで止まる", () => {
+    expect(plantGrowth(9, 10)).toBeLessThan(plantGrowth(0, 10));
+    expect(plantGrowth(0, 30)).toBe(1);
+    expect(plantGrowth(0, 1)).toBeGreaterThan(0);
   });
 });

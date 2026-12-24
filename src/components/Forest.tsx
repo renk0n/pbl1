@@ -1,4 +1,4 @@
-import { FOREST_STAGES, forestPlants, getForestStage, pointsToNextStage, type Season } from '../game.ts'
+import { FOREST_STAGES, PLANT_SLOTS, SEASON_PLANTS, forestPlants, getForestStage, plantGrowth, pointsToNextStage, type Season } from '../game.ts'
 
 type Props = {
   points: number
@@ -7,54 +7,135 @@ type Props = {
 }
 
 const SEASON_CLASS: Record<Season, string> = { 春: 'spring', 夏: 'summer', 秋: 'autumn', 冬: 'winter' }
-const SEASON_ICON: Record<Season, string> = { 春: '🌸', 夏: '☀️', 秋: '🍂', 冬: '⛄' }
+// 季節ごとに空から舞うもの（夏はなし）
+const FALLING: Record<Season, string> = { 春: '🌸', 夏: '', 秋: '🍂', 冬: '❄️' }
 
-// 森の絵：正解するたびに植物が1本ずつ増え、段階が上がると動物がやってくる。
-// 植物は key を位置にしているので、新しく増えた1本だけがふわっと出てくる（index.css の .plant）。
+// 空を飛ぶ動物（ほかは地面を歩く）
+const FLYERS = ['🦋', '🐝', '🐦', '🦉']
+
+// 草原の草（決まった位置に並べ、風でゆれる）
+// y は草原の上からの位置（%）。手前（下）ほど草を大きくして、奥行きを出す
+// （R2数列という、かたよりにくい決まった並べ方を使う）
+const BLADES = Array.from({ length: 90 }, (_, i) => {
+  const y = ((0.5 + i * 0.5698402909980532) % 1) * 85
+  return {
+    x: ((0.5 + i * 0.7548776662466927) % 1) * 100,
+    y,
+    h: 1.2 + (y / 85) * 2.6 + ((i * 7) % 3) * 0.3,
+    delay: (i % 7) * 0.31,
+  }
+})
+
+// 地面を歩く動物・空を飛ぶ動物の位置（%）
+const GROUND_SPOTS = [22, 70, 40, 85, 10, 58]
+const AIR_SPOTS: [number, number][] = [
+  [30, 58],
+  [65, 66],
+  [48, 74],
+  [80, 54],
+]
+
+// 森の絵：草原から始まり、正解するたびに木や花が1本ずつ生える。早く植えた木ほど大きく育ち、
+// 段階が上がると動物がやってくる。木や草は風でゆれ、動物は歩いたり飛んだりする。
 export function Forest({ points, season, visitors = [] }: Props) {
   const stage = getForestStage(points)
   const next = pointsToNextStage(points)
   const plants = forestPlants(points, season)
   const animals = [...stage.animals, ...visitors]
-  // 次の段階までの進みぐあい（0〜100%）
+  const walkers = animals.filter((a) => !FLYERS.includes(a))
+  const flyers = animals.filter((a) => FLYERS.includes(a))
   const nextStage = FOREST_STAGES[stage.level + 1]
   const progress = nextStage ? ((points - stage.minPoints) / (nextStage.minPoints - stage.minPoints)) * 100 : 100
+  const falling = FALLING[season]
+
   return (
-    <div className={`forest forest-${SEASON_CLASS[season]}`}>
-      <div className="forest-sky" aria-hidden="true">
-        <span className="sun">{SEASON_ICON[season]}</span>
-      </div>
-      <div className="forest-field" aria-label={`森の絵：植物${plants.length}本、動物${animals.length}ひき`}>
-        {plants.length === 0 && <span className="forest-empty">ここに森が育つよ</span>}
-        {plants.map((p, i) => (
-          <span key={i} className="plant" aria-hidden="true">
-            {p}
-          </span>
-        ))}
-        {animals.map((a, i) => (
+    <div className="forest">
+      <div
+        className={`scene scene-${SEASON_CLASS[season]} lv-${stage.level}`}
+        role="img"
+        aria-label={`森の絵：${stage.name}。植物${plants.length}本、動物${animals.length}ひき`}
+      >
+        <div className="sky-sun" />
+        <span className="cloud cloud-1">☁️</span>
+        <span className="cloud cloud-2">☁️</span>
+        <div className="hill hill-back" />
+        <div className="hill hill-front" />
+        <div className="meadow">
+          {BLADES.map((b, i) => (
+            <span
+              key={i}
+              className="blade"
+              style={{ left: `${b.x}%`, top: `${b.y}%`, height: `${b.h.toFixed(2)}cqw`, animationDelay: `${b.delay}s` }}
+            />
+          ))}
+        </div>
+
+        {plants.map((p, i) => {
+          const slot = PLANT_SLOTS[i] ?? { x: 50, depth: 0.5 }
+          // 花や芽は木より小さく
+          const kindScale = SEASON_PLANTS[season].flowers.includes(p) ? 0.6 : p === '🌱' ? 0.7 : 1
+          const grow = plantGrowth(i, plants.length) * (0.85 + stage.level * 0.05) * kindScale
+          return (
+            <span
+              key={i}
+              className="tree"
+              style={{
+                left: `${slot.x}%`,
+                bottom: `${3 + (1 - slot.depth) * 34}%`,
+                fontSize: `${(6 + slot.depth * 8).toFixed(2)}cqw`,
+                zIndex: Math.round(slot.depth * 100),
+                transform: `translateX(-50%) scale(${grow.toFixed(2)})`,
+              }}
+            >
+              <span className="sprout">
+                <span className="sway" style={{ animationDelay: `${(i * 0.37) % 2}s`, animationDuration: `${2.6 + (i % 4) * 0.4}s` }}>
+                  {p}
+                </span>
+              </span>
+            </span>
+          )
+        })}
+
+        {walkers.map((a, i) => (
           <span
-            key={`a${i}`}
-            className={`animal ${i >= stage.animals.length ? 'animal-secret' : ''}`}
-            style={{ animationDelay: `${i * 0.4}s` }}
-            aria-hidden="true"
+            key={`w${a}${i}`}
+            className={`walker ${visitors.includes(a) ? 'secret' : ''}`}
+            style={{ left: `${GROUND_SPOTS[i % GROUND_SPOTS.length]}%`, animationDelay: `${i * 0.8}s` }}
           >
             {a}
           </span>
         ))}
-      </div>
-      <div className="forest-info">
-        <p className="forest-name">
+        {flyers.map((a, i) => {
+          const [x, y] = AIR_SPOTS[i % AIR_SPOTS.length] ?? [50, 60]
+          return (
+            <span key={`f${a}${i}`} className="flyer" style={{ left: `${x}%`, bottom: `${y}%`, animationDelay: `${i * 0.6}s` }}>
+              {a}
+            </span>
+          )
+        })}
+
+        {falling !== '' &&
+          [12, 38, 63, 88].map((x, i) => (
+            <span key={`p${i}`} className="falling" style={{ left: `${x}%`, animationDelay: `${i * 1.7}s` }}>
+              {falling}
+            </span>
+          ))}
+
+        {plants.length === 0 && <span className="scene-empty">ここに森が育つよ</span>}
+        <div className="scene-badge">
+          <span className="scene-level">Lv.{stage.level + 1}</span>
           {stage.name}
-          <span className="season">
-            {season} ・ レベル {stage.level + 1}/{FOREST_STAGES.length}
-          </span>
-        </p>
+          <span className="scene-season">{season}</span>
+        </div>
+      </div>
+
+      <div className="forest-info">
         <div className="meter" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)}>
           <div className="meter-fill" style={{ width: `${Math.min(100, progress)}%` }} />
         </div>
         <p className="forest-points">
           <strong>{points}pt</strong>
-          {next !== null ? `　次のレベルまであと ${next}pt` : '　さいこうレベル！'}
+          {next !== null ? `　次のレベル「${nextStage?.name}」まであと ${next}pt` : '　さいこうレベル！'}
         </p>
       </div>
     </div>
