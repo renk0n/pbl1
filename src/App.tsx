@@ -3,7 +3,7 @@ import { QUESTIONS } from './data/questions.ts'
 import { secretVisitors, seasonFor, type RoundStats, type Season } from './game.ts'
 import { canCheck, chooseAction, dateString, reportHabit, DONE_BONUS, type Habit } from './habit.ts'
 import { SOLO_SIZE, getTestQuestions, pickRound, type RoundItem } from './quiz.ts'
-import { REVIEW_SIZE, pickReviewRound, updateMistakes } from './retry.ts'
+import { pickReviewRound, updateMistakes } from './retry.ts'
 import { awardBadges, finishRound, type Badge, type Progress } from './rewards.ts'
 import { countCorrect, type AnswerRecord, type LastAction } from './review.ts'
 import { play, setSoundEnabled } from './sound.ts'
@@ -25,6 +25,11 @@ type Phase =
   | 'zukan' // 図鑑とバッジ
 
 type Kind = RoundStats['kind']
+
+// 背景をにぎやかにする飾り
+const BG_DECOR = ['🍃', '⭐', '🌸', '✨', '🦋', '🍀', '🌿', '💚', '🐞', '✨', '🍃', '⭐', '🌼', '🫧']
+const LOGO_COLORS = ['#ffe14d', '#ffffff', '#ff9ec7', '#b8ff6b', '#7fe3ff', '#ffb347', '#ffffff']
+const TICKER = '🌳 森をそだてよう！　🔥 れんぞく正解でボーナス！　🦊 ひみつの動物をさがせ！　🏅 バッジをあつめよう！　💡 ヒントは2回まで！　'
 
 export default function App() {
   const [phase, setPhase] = useState<Phase>('title')
@@ -161,20 +166,38 @@ export default function App() {
   return (
     <main className="app">
       <div className="bg-leaves" aria-hidden="true">
-        {['🍃', '🌿', '🍃', '🍀', '🍃', '🌿'].map((l, i) => (
-          <span key={i} style={{ left: `${8 + i * 17}%`, animationDuration: `${14 + (i % 3) * 5}s`, animationDelay: `${-i * 3.5}s` }}>
+        {BG_DECOR.map((l, i) => (
+          <span
+            key={i}
+            style={{
+              left: `${(i * 37) % 100}%`,
+              fontSize: `${18 + ((i * 7) % 4) * 8}px`,
+              animationDuration: `${11 + (i % 5) * 3}s`,
+              animationDelay: `${-i * 1.9}s`,
+            }}
+          >
             {l}
           </span>
         ))}
       </div>
+      <div className="ticker" aria-hidden="true">
+        <div className="ticker-track">
+          {[0, 1].map((k) => (
+            <span key={k}>{TICKER}</span>
+          ))}
+        </div>
+      </div>
       <header className="header">
-        <h1>
+        <h1 aria-label="エコの森クイズ">
           <span className="logo-leaf" aria-hidden="true">
             🌳
-          </span>{' '}
-          エコの森クイズ
+          </span>
+          {[...'エコの森クイズ'].map((c, i) => (
+            <span key={i} className="logo-char" style={{ color: LOGO_COLORS[i % LOGO_COLORS.length], animationDelay: `${i * 0.12}s` }} aria-hidden="true">
+              {c}
+            </span>
+          ))}
         </h1>
-        <p>答えて、理由を知って、森を育てよう</p>
         <button className="sound-toggle" onClick={toggleSound} aria-label={soundOn ? '効果音をオフにする' : '効果音をオンにする'}>
           {soundOn ? '🔊' : '🔇'}
         </button>
@@ -183,62 +206,64 @@ export default function App() {
       {phase === 'title' && (
         <section className="card title-card">
           <HabitCard habit={habit} lastAction={lastAction} onAnswer={answerHabit} />
-          <Forest points={progress.bestPoints} season={season} />
-          {progress.bestPoints > 0 && <p className="hint">これまでのさいこう記録の森です。</p>}
-          <button className="start-button" onClick={start}>
-            <span className="mode-name">▶ あそぶ</span>
-            <span className="mode-desc">クイズ{SOLO_SIZE}問・約10分</span>
-          </button>
+          <div className="forest-wrap">
+            <Forest points={progress.bestPoints} season={season} />
+            <span className="sticker sticker-a">森をそだてよう！</span>
+          </div>
+          <div className="start-wrap">
+            <button className="start-button" onClick={start}>
+              <span className="mode-name">▶ あそぶ</span>
+              <span className="mode-desc">{SOLO_SIZE}もん</span>
+            </button>
+            <span className="sticker sticker-go">GO!</span>
+          </div>
           <div className="chip-row">
             <div>
               <p className="chip-num">🏆 {progress.bestPoints}</p>
-              <p className="chip-label">さいこう記録</p>
+              <p className="chip-label">さいこう</p>
             </div>
             <div>
               <p className="chip-num">📖 {progress.found.length}</p>
-              <p className="chip-label">図鑑</p>
+              <p className="chip-label">ずかん</p>
             </div>
             <div>
               <p className="chip-num">🏅 {progress.badges.length}</p>
               <p className="chip-label">バッジ</p>
             </div>
           </div>
-          <p className="lead">
-            クイズに正解すると、草原に木や花が生えて森が育つよ！森が大きくなると動物がやってくる。れんぞく正解でボーナス、遊ぶたびに季節も変わるよ。
-          </p>
           <ol className="steps-row">
-            <li>うでだめし</li>
-            <li>クイズで森を育てる</li>
-            <li>今日からやることを決める</li>
-            <li>もう一度うでだめし</li>
+            <li>
+              <span className="step-icon">📝</span>うでだめし
+            </li>
+            <li>
+              <span className="step-icon">🌳</span>クイズ
+            </li>
+            <li>
+              <span className="step-icon">💡</span>やること
+            </li>
+            <li>
+              <span className="step-icon">⭐</span>けっか
+            </li>
           </ol>
-          <div className="action">
-            <p className="why-label">リベンジ（復習）</p>
-            {progress.mistakes.length > 0 ? (
-              <>
-                <p>まちがえた問題が {progress.mistakes.length} 問あります。</p>
-                <button className="primary" onClick={startRetry}>
-                  復習する（{REVIEW_SIZE}問・約5分）
-                </button>
-              </>
-            ) : (
-              <p className="hint">まちがえた問題があると、ここからリベンジできます。</p>
-            )}
+          <div className="menu-row">
+            <button className="secondary menu-button" onClick={startRetry} disabled={progress.mistakes.length === 0}>
+              <span className="menu-icon">💪</span>
+              リベンジ
+              {progress.mistakes.length > 0 && <span className="count-badge">{progress.mistakes.length}</span>}
+            </button>
+            <button className="secondary menu-button" onClick={() => openZukan('title')}>
+              <span className="menu-icon">📖</span>
+              ずかん
+            </button>
           </div>
-          <button className="secondary" onClick={() => openZukan('title')}>
-            📖 図鑑とバッジを見る
-          </button>
-          <p className="hint">
-            問題は全{QUESTIONS.length}問。記録はこの端末の中にだけ保存されます（名前などは保存しません）。
-          </p>
         </section>
       )}
 
       {phase === 'pretest' && (
         <TestScreen
           key="pretest"
-          title="はじめのうでだめし"
-          lead="まずは今の知識で答えてみよう。正解はクイズの中で分かるよ。"
+          title="📝 うでだめし"
+          lead="いまの力をためそう！"
           questions={testQuestions}
           onFinish={(r) => {
             setPreRecords(r)
@@ -265,7 +290,7 @@ export default function App() {
           points={quiz.points}
           season={season}
           visitors={visitors}
-          nextLabel="これにきめて、さいごのうでだめしへ"
+          nextLabel="これにする！"
           onNext={decideAction}
         />
       )}
@@ -273,8 +298,8 @@ export default function App() {
       {phase === 'posttest' && (
         <TestScreen
           key="posttest"
-          title="さいごのうでだめし"
-          lead="はじめと同じ問題だよ。どれだけ育ったかな？"
+          title="📝 もう一度うでだめし"
+          lead="どれだけ育ったかな？"
           questions={testQuestions}
           onFinish={(r) => {
             setPostRecords(r)
@@ -287,13 +312,10 @@ export default function App() {
         <>
           {kind === 'review' && (
             <section className="card">
-              <p className="eyebrow">復習おつかれさま！</p>
+              <p className="eyebrow">💪 リベンジ！</p>
               <Forest points={quiz.points} season={season} visitors={visitors} />
               <p className="lead">
-                {countCorrect(quiz.records)} / {quiz.records.length} 問正解。
-                {progress.mistakes.length > 0
-                  ? `まだリベンジ待ちの問題が ${progress.mistakes.length} 問あります。時間をあけて、もう一度やってみよう。`
-                  : 'まちがえた問題はぜんぶリベンジできた！'}
+                {progress.mistakes.length > 0 ? `のこり ${progress.mistakes.length} もん` : 'ぜんぶリベンジできた！🎉'}
               </p>
             </section>
           )}
@@ -324,15 +346,15 @@ type HabitCardProps = { habit: Habit | null; lastAction: LastAction; onAnswer: (
 // タイトル画面で、前回きめた行動ができたかを聞く。
 function HabitCard({ habit, lastAction, onAnswer }: HabitCardProps) {
   if (!habit) return null
-  const count = habit.doneCount > 0 && <p className="hint">これまでに「できた」回数：{habit.doneCount}回</p>
+  const count = habit.doneCount > 0 && <p className="hint">できた：{habit.doneCount}回</p>
 
   if (lastAction !== '') {
     return (
       <div className="habit">
         <p>
           {lastAction === 'できた'
-            ? `すごい！ボーナス +${DONE_BONUS}pt の森から始まるよ。`
-            : 'だいじょうぶ。今日もう一度えらんでみよう。'}
+            ? `すごい！ボーナス +${DONE_BONUS}pt 🎁`
+            : 'つぎはがんばろう！'}
         </p>
         {count}
       </div>
@@ -342,7 +364,7 @@ function HabitCard({ habit, lastAction, onAnswer }: HabitCardProps) {
   if (canCheck(habit, dateString())) {
     return (
       <div className="habit">
-        <p className="why-label">前回きめた「{habit.action}」はできた？</p>
+        <p className="why-label">「{habit.action}」できた？</p>
         <div className="habit-buttons">
           <button className="primary" onClick={() => onAnswer(true)}>
             できた！
@@ -358,7 +380,7 @@ function HabitCard({ habit, lastAction, onAnswer }: HabitCardProps) {
 
   return (
     <div className="habit">
-      <p>きめたこと：「{habit.action}」</p>
+      <p>💡 {habit.action}</p>
       {count}
     </div>
   )

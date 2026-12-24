@@ -135,7 +135,7 @@ export function Forest({ points, season, visitors = [] }: Props) {
         </div>
         <p className="forest-points">
           <strong>{points}pt</strong>
-          {next !== null ? `　次のレベル「${nextStage?.name}」まであと ${next}pt` : '　さいこうレベル！'}
+          {next !== null ? `　レベルアップまで あと${next}pt` : '　さいこうレベル！👑'}
         </p>
       </div>
     </div>

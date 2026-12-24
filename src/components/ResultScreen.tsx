@@ -21,10 +21,10 @@ type Props = {
 const RESULT_TITLES = ['ナイスチャレンジ！', 'すばらしい！', 'さいこうの森！']
 
 function growthMessage(gain: number): string {
-  if (gain >= 3) return 'すごい！ちしきがぐんと育った！'
-  if (gain > 0) return `はじめより ${gain} 問多く正解できた！`
-  if (gain === 0) return 'はじめと同じ。解説をもう一度読むと、もっと育つよ。'
-  return 'はじめより少なかった…。まちがえた問題は復習でリベンジしよう！'
+  if (gain >= 3) return 'ちしきがぐんと育った！🚀'
+  if (gain > 0) return `+${gain} もん アップ！`
+  if (gain === 0) return 'おなじ！つぎはアップをめざそう'
+  return 'リベンジでとりかえそう！'
 }
 
 // 1回遊び終わったときの結果。うでだめしの伸び、今回のごほうび（図鑑・バッジ）、今日からやること。
@@ -64,7 +64,7 @@ export function ResultScreen({
       </div>
       <div className="stats">
         <div>
-          <p className="stat-label">あつめたポイント</p>
+          <p className="stat-label">ポイント</p>
           <p className="stat-num">{points}pt</p>
         </div>
         <div>
@@ -75,7 +75,7 @@ export function ResultScreen({
 
       {hasTest && (
         <>
-          <p className="why-label">うでだめし（同じ6問）</p>
+          <p className="why-label">📝 うでだめし</p>
           <div className="compare">
             <div>
               <p className="compare-label">はじめ</p>
@@ -97,10 +97,10 @@ export function ResultScreen({
 
       {(newFinds.length > 0 || newBadges.length > 0) && (
         <div className="reward pop">
-          <p className="why-label">🎁 今回のごほうび</p>
+          <p className="why-label">🎁 ごほうび</p>
           {newFinds.length > 0 && (
             <p>
-              図鑑に登録：
+              📖 
               {newFinds.map((f) => (
                 <span key={f} className="reward-item">
                   {f} {ZUKAN.find((z) => z.emoji === f)?.name}
@@ -110,7 +110,7 @@ export function ResultScreen({
           )}
           {newBadges.map((b) => (
             <p key={b.id} className="reward-badge">
-              <span className="badge-icon">{b.icon}</span>バッジ「{b.name}」をゲット！
+              <span className="badge-icon">{b.icon}</span>「{b.name}」ゲット！
             </p>
           ))}
         </div>
@@ -118,23 +118,20 @@ export function ResultScreen({
 
       {todayAction !== '' && (
         <div className="action">
-          <p className="why-label">今日からやること</p>
+          <p className="why-label">💡 今日からやること</p>
           <p>{todayAction}</p>
-          <p className="hint">次に遊ぶとき「できた？」と聞くよ。できたら森がボーナスつきで始まります。</p>
         </div>
       )}
 
       {mistakeCount > 0 && (
-        <p className="hint">
-          リベンジ待ちの問題が {mistakeCount} 問あります。タイトル画面の「復習する」でリベンジできます。
-        </p>
+        <p className="hint">💪 リベンジまち：{mistakeCount}もん</p>
       )}
 
       <button className="primary" onClick={onRestart}>
-        タイトルにもどる
+        🏠 もどる
       </button>
       <button className="secondary" onClick={onZukan}>
-        📖 図鑑とバッジを見る
+        📖 ずかん
       </button>
     </section>
   )

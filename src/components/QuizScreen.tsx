@@ -24,8 +24,8 @@ const MARK_COLORS = ['#ff6b6b', '#4d96ff', '#f5b301', '#9b6bff']
 const TAG_CLASS: Record<Category, string> = { しくみ: 'tag-cause', 緩和: 'tag-mitigation', '適応・備え': 'tag-adaptation' }
 
 // ガイド役のフクロウ先生のひとこと
-const PRAISE = ['すばらしい！', 'よく知ってるね！', 'その調子！', 'さすが！', 'やったね！']
-const CHEER = ['おしい！理由を読めば次はばっちり。', 'だいじょうぶ、ここで覚えよう！', 'まちがえた問題こそ、覚えるチャンス！']
+const PRAISE = ['すごい！', 'さすが！', 'その調子！', 'やったね！', 'てんさい！']
+const CHEER = ['おしい！', 'ここで覚えよう！', 'つぎはできる！']
 
 type Feedback = {
   choiceIndex: number
@@ -129,12 +129,12 @@ export function QuizScreen({ items, initialPoints, season, retryIds, onFinish }:
       {feedback?.correct && <Confetti key={`c${index}`} count={feedback.combo >= 3 ? 48 : 24} />}
       <div className="meta">
         <span className={`tag ${TAG_CLASS[question.category]}`}>{CATEGORY_LABELS[question.category]}</span>
-        {isRetry && <span className="retry-tag">リベンジ問題</span>}
-        {question.difficulty >= CHALLENGE_DIFFICULTY && <span className="challenge-tag">👑 チャレンジ問題</span>}
+        {isRetry && <span className="retry-tag">💪 リベンジ</span>}
+        {question.difficulty >= CHALLENGE_DIFFICULTY && <span className="challenge-tag">👑 チャレンジ</span>}
         <span className="stars" title={`むずかしさ ${question.difficulty}`}>
           {difficultyLabel(question.difficulty)}
         </span>
-        {combo >= 2 && !feedback && <span className="combo-chip">🔥 {combo}れんぞく中</span>}
+        {combo >= 2 && !feedback && <span className="combo-chip">🔥×{combo}</span>}
       </div>
       <h2 className="question">{question.text}</h2>
       <div className="choices">
@@ -159,7 +159,7 @@ export function QuizScreen({ items, initialPoints, season, retryIds, onFinish }:
       </div>
       {!feedback && (
         <button className="hint-button" onClick={takeHint} disabled={hintsLeft <= 0 || hidden !== null}>
-          💡 ヒント：まちがいを1つ消す（のこり{hintsLeft}回・正解したときのポイントは半分）
+          💡 ヒント ×{hintsLeft}
         </button>
       )}
 
@@ -171,7 +171,7 @@ export function QuizScreen({ items, initialPoints, season, retryIds, onFinish }:
                 ⭕ 正解！ <span className="gain">+{feedback.base}pt</span>
                 {feedback.bonus > 0 && (
                   <span className="combo-bonus">
-                    🔥{feedback.combo}れんぞく +{feedback.bonus}pt
+                    🔥×{feedback.combo} +{feedback.bonus}
                   </span>
                 )}
               </>
@@ -185,7 +185,6 @@ export function QuizScreen({ items, initialPoints, season, retryIds, onFinish }:
             </span>
             <span className="mascot-talk">
               {feedback.correct ? PRAISE[index % PRAISE.length] : CHEER[index % CHEER.length]}
-              {!feedback.correct && !isRetry && ' この問題は、次に遊ぶときにリベンジできるよ。'}
             </span>
           </p>
           <p className="why-label">なぜ？</p>
@@ -217,7 +216,6 @@ export function QuizScreen({ items, initialPoints, season, retryIds, onFinish }:
             <p className="overlay-title">🎉 森が育った！</p>
             <p className="overlay-stage">レベル{showStage.level + 1}「{showStage.name}」</p>
             {showStage.animals.length > 0 && <p className="overlay-animals">{showStage.animals.join(' ')}</p>}
-            <p>{showStage.description}</p>
             <button className="primary" onClick={() => setShowStage(null)}>
               やったね！
             </button>

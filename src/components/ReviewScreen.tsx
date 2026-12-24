@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { DAILY_ACTIONS } from '../data/actions.ts'
-import { CATEGORY_LABELS, CATEGORY_NOTES, type Category } from '../data/questions.ts'
+import { CATEGORY_LABELS, type Category } from '../data/questions.ts'
 import type { RoundItem } from '../quiz.ts'
 import { categoriesWeakFirst, countCorrect, summarizeByCategory, weakestCategory, type AnswerRecord } from '../review.ts'
 import type { Season } from '../game.ts'
@@ -35,8 +35,7 @@ export function ReviewScreen({ items, records, points, season, visitors, nextLab
       <table className="summary">
         <thead>
           <tr>
-            <th>分類</th>
-            <th>内容</th>
+            <th>なかま</th>
             <th>正解</th>
           </tr>
         </thead>
@@ -44,7 +43,6 @@ export function ReviewScreen({ items, records, points, season, visitors, nextLab
           {summary.map((s) => (
             <tr key={s.category}>
               <td>{CATEGORY_LABELS[s.category]}</td>
-              <td>{CATEGORY_NOTES[s.category]}</td>
               <td>
                 {s.correct} / {s.total}
               </td>
@@ -55,7 +53,7 @@ export function ReviewScreen({ items, records, points, season, visitors, nextLab
 
       {wrong.length > 0 && (
         <details className="wrong-list">
-          <summary>まちがえた問題をもう一度読む（{wrong.length}問・次に遊ぶときにリベンジできます）</summary>
+          <summary>📕 まちがえた問題（{wrong.length}）</summary>
           {wrong.map((r) => {
             const q = questions.find((x) => x.id === r.questionId)
             if (!q) return null
@@ -71,11 +69,10 @@ export function ReviewScreen({ items, records, points, season, visitors, nextLab
       )}
 
       <div className="action">
-        <p className="why-label">今日からやることを1つえらぼう</p>
-        <p className="hint">次に遊ぶとき「できた？」と聞きます。できたら森がボーナスで育った状態から始まります。</p>
+        <p className="why-label">💡 今日からやることをえらぼう</p>
         <ActionGroup category={first} recommended={weak !== null} chosen={chosen} onChoose={setChosen} />
         <details className="more-actions">
-          <summary>ほかの行動からえらぶ</summary>
+          <summary>ほかのもの</summary>
           {rest.map((category) => (
             <ActionGroup key={category} category={category} recommended={false} chosen={chosen} onChoose={setChosen} />
           ))}
