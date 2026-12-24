@@ -70,10 +70,16 @@ export function pointsToNextStage(points: number): number | null {
 export type Season = "春" | "夏" | "秋" | "冬";
 export const SEASONS: readonly Season[] = ["春", "夏", "秋", "冬"];
 
-/** 遊んだ回数（1回目なら 1）から季節を決める */
-export function seasonFor(playCount: number): Season {
-  const index = Math.max(0, playCount - 1) % SEASONS.length;
-  return SEASONS[index] ?? "春";
+/**
+ * 日本の今の季節を決める（日本時間の月で、3〜5月が春、6〜8月が夏、9〜11月が秋、12〜2月が冬）。
+ * どの国の時計で開いても、日本の日付で決まるように UTC から9時間進めて月を見る。
+ */
+export function seasonFor(date: Date): Season {
+  const month = new Date(date.getTime() + 9 * 60 * 60 * 1000).getUTCMonth() + 1;
+  if (month >= 3 && month <= 5) return "春";
+  if (month >= 6 && month <= 8) return "夏";
+  if (month >= 9 && month <= 11) return "秋";
+  return "冬";
 }
 
 /** 季節ごとに森に生える植物（木と花を交互に並べる） */

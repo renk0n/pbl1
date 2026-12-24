@@ -83,7 +83,7 @@ export function foundInRound(points: number, season: Season, stats: RoundStats):
 
 export type Progress = {
   mistakes: number[] // まだ正解していない「まちがえた問題」の id
-  playCount: number // 遊んだ回数（森の季節に使う）
+  playCount: number // 遊んだ回数
   reviewCount: number // 復習した回数
   totalPoints: number // これまでに集めたポイントの合計
   bestPoints: number // 1回でいちばん多く集めたポイント
@@ -130,7 +130,7 @@ export const BADGES: readonly Badge[] = [
     how: 'クイズで全問正解する',
     earned: (_p, last) => last !== null && last.kind === 'play' && last.total > 0 && last.correct === last.total,
   },
-  { id: 'seasons', icon: '🍁', name: '四季めぐり', how: '4回遊んで、春夏秋冬の森を見る', earned: (p) => p.playCount >= 4 },
+  { id: 'seasons', icon: '🍁', name: '森の常連', how: '4回遊ぶ', earned: (p) => p.playCount >= 4 },
   { id: 'review', icon: '📚', name: '復習マスター', how: '復習を3回する', earned: (p) => p.reviewCount >= 3 },
   { id: 'zukan-half', icon: '🔍', name: '森の探検家', how: '図鑑を半分うめる', earned: (p) => p.found.length >= Math.ceil(ZUKAN.length / 2) },
   { id: 'habit', icon: '💡', name: 'エコの達人', how: '「今日からやること」が3回できる', earned: (p) => p.habitDone >= 3 },

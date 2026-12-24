@@ -44,7 +44,7 @@ export default function App() {
   const [lastAction, setLastAction] = useState<LastAction>('')
   const [todayAction, setTodayAction] = useState('')
   const [progress, setProgress] = useState<Progress>(() => loadProgress())
-  const [season, setSeason] = useState<Season>(() => seasonFor(loadProgress().playCount + 1))
+  const [season, setSeason] = useState<Season>(() => seasonFor(new Date()))
   const [retryIds, setRetryIds] = useState<number[]>([])
   const [newFinds, setNewFinds] = useState<string[]>([])
   const [newBadges, setNewBadges] = useState<Badge[]>([])
@@ -69,11 +69,11 @@ export default function App() {
     if (on) play('tap')
   }
 
-  // 遊び始める：遊んだ回数を1つ増やし、その回数で森の季節を決める
+  // 遊び始める：遊んだ回数を1つ増やし、森の季節を日本の今の季節にする
   function begin(k: Kind): Progress {
     const next = { ...progress, playCount: progress.playCount + 1 }
     updateProgress(next)
-    setSeason(seasonFor(next.playCount))
+    setSeason(seasonFor(new Date()))
     setKind(k)
     setPreRecords([])
     setPostRecords([])

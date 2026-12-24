@@ -61,8 +61,14 @@ describe("pointsToNextStage", () => {
 
 describe("季節と植物", () => {
   it("遊んだ回数で 春→夏→秋→冬→春 と変わる", () => {
-    expect([1, 2, 3, 4, 5].map(seasonFor)).toEqual(["春", "夏", "秋", "冬", "春"]);
-    expect(seasonFor(0)).toBe("春");
+    const jst = (iso: string) => seasonFor(new Date(iso));
+    expect(jst("2026-04-10T12:00:00+09:00")).toBe("春");
+    expect(jst("2026-07-10T12:00:00+09:00")).toBe("夏");
+    expect(jst("2026-10-10T12:00:00+09:00")).toBe("秋");
+    expect(jst("2026-12-24T12:00:00+09:00")).toBe("冬");
+    expect(jst("2027-02-28T12:00:00+09:00")).toBe("冬");
+    // 日本時間で3月1日になったら春（UTC ではまだ2月）
+    expect(jst("2027-03-01T00:30:00+09:00")).toBe("春");
   });
 
   it("10pt ごとに1本ふえ、最大本数で止まる", () => {
