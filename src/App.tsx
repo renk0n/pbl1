@@ -231,20 +231,6 @@ export default function App() {
               <p className="chip-label">バッジ</p>
             </div>
           </div>
-          <ol className="steps-row">
-            <li>
-              <span className="step-icon">📝</span>うでだめし
-            </li>
-            <li>
-              <span className="step-icon">🌳</span>クイズ
-            </li>
-            <li>
-              <span className="step-icon">💡</span>やること
-            </li>
-            <li>
-              <span className="step-icon">⭐</span>けっか
-            </li>
-          </ol>
           <div className="menu-row">
             <button className="secondary menu-button" onClick={startRetry} disabled={progress.mistakes.length === 0}>
               <span className="menu-icon">💪</span>
